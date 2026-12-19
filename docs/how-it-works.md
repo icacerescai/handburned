@@ -13,7 +13,8 @@ The program's name is in `src/cdapp/brand.py` and nowhere else in the code. The 
 
 The first time they need [uv](https://docs.astral.sh/uv/) to install Python and Qt. The programs
 that do the work, `ffmpeg`, `ffprobe` and `cdrdao`, can be on the PATH, in `.tools/`, or in the
-folder named by `CDAPP_TOOLS`.
+folder named by `CDAPP_TOOLS`. The installed program looks only at the ones it brought, see
+[install.md](install.md).
 
 To see what the program finds in the burner, without writing or opening anything:
 
@@ -110,7 +111,9 @@ The tests and the pictures never open a window, and the tests cannot reach a rea
 | `strip.py`, `samples.py` | Only for the simulated burner |
 | `theme.py` | Colours and type, and what Windows says about both |
 | `words.py` | Every sentence, in both languages |
+| `start.py`, `check.py` | Only for the installed program: how it opens, and trying it without the laser |
+| `installer/` | Makes the installer, checks it and gathers the source code to offer |
 
 ## Licence
 
-GPL-3.0-or-later, see [LICENSE](../LICENSE). For the programs it will ship with, see [licences.md](licences.md).
+GPL-3.0-or-later, see [LICENSE](../LICENSE). For the programs it ships with, see [licences.md](licences.md).

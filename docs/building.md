@@ -33,9 +33,11 @@ The tests and the pictures open no window and reach no burner.
 | `pace.py` | How much of the disc to show as burned |
 | `disc_view.py`, `songs.py`, `window.py` | The disc, the list of songs and the window |
 | `words.py` | Every sentence, in both languages |
+| `start.py`, `check.py` | Only for the installed program: how it opens, and trying it without the laser |
+| `installer/` | Makes the installer, checks it and gathers the source code to offer |
 
 ## Why Python and Qt
 
-The burning engine began in Python and already had tests. Qt draws the window without a web browser inside, and speaks to the screen readers of Windows. Both go inside the installer, so nobody has to install them.
+The burning engine began in Python and already had tests. Qt draws the window without a web browser inside, and speaks to the screen readers of Windows. Both go inside the installer, so nobody has to install them. How to make it, check it and send it is in [install.md](install.md).
 
 What the program does, step by step, is in [how-it-works.md](how-it-works.md).

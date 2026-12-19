@@ -1,0 +1,22 @@
+Cómo instalar Handburned
+
+1. Abrí el archivo que te mandaron. Se llama Handburned, un número y "setup".
+
+2. Windows va a mostrar un cartel azul que dice "Windows protegió su PC". Sale porque el programa
+   no está firmado, no porque haya encontrado algo malo. Si el archivo te lo mandó la persona que
+   esperabas, apretá "Más información" y después "Ejecutar de todas formas". En algunos PC ese botón
+   dice "Ejecutar de todos modos".
+
+3. Apretá "Instalar". Tarda menos de un minuto y no pide ninguna contraseña. No hace falta instalar
+   nada más.
+
+4. Conectá la grabadora, abrí Handburned desde el menú Inicio y elegí una carpeta de música.
+
+Si el navegador o el correo dicen que el archivo no se descarga habitualmente, elegí conservarlo.
+
+Si Windows dice que el Control inteligente de aplicaciones bloqueó el archivo, o no aparece ningún
+botón para seguir, Handburned no se puede instalar en ese PC. No es un error tuyo y no hay nada que
+cambiar en Windows. Avisale a la persona que te lo mandó, o probá en otro PC.
+
+Para sacarlo: Configuración, Aplicaciones, Aplicaciones instaladas, Handburned, Desinstalar. Te va a
+preguntar si también querés borrar los registros de tus grabaciones. Tu música no se toca.

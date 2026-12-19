@@ -1,29 +1,57 @@
-# Licences of what the installer will contain
+# Licences of what the installer contains
 
-Read on 2026-12-19 from the source of each project. This is a reading, not legal advice.
+This is a reading of each project's own files, not legal advice.
 
-| Part | Licence | Fits GPL-3.0 | What shipping it asks for |
-| --- | --- | --- | --- |
-| cdrdao 1.2.6 | GPL-2.0 or later, in the headers of `dao/main.cc` and `dao/ScsiIf-nt.cc` | Yes | Its licence, and the source of the exact version next to the download |
-| ffmpeg | LGPL-2.1 or later. Building with `--enable-gpl` makes it GPL-2.0 or later, and `--enable-version3` raises it to version 3 | Yes | Its licence, the source of the exact version and the build options |
-| Qt and PySide6 | LGPL-3.0, or GPL | Yes | Its licence and the source, or an offer of it |
-| Python | PSF licence | Yes | Its licence |
-| pykakasi | GPL-3.0-or-later | Yes | Its licence and the source |
-| anyascii | ISC | Yes | Its licence |
-| jaconv, deprecated and wrapt, used by pykakasi | MIT, MIT and BSD-2-Clause | Yes | Their licences |
-| Archivo, the typeface | SIL Open Font License 1.1 | Yes | Its licence, already in `src/cdapp/assets` |
+The whole list is made with each build: `licences\CONTENTS.md`, inside the installed program. It has
+the version, licence, origin and checksum of each part, and the licence texts are beside it. What is
+pinned is in `uv.lock`, `installer/parts.toml` and `installer/ffmpeg-parts.txt`.
 
-cdrdao and ffmpeg run as separate programs. They may travel in the same installer.
+| Part | Licence | Fits GPL-3.0 |
+| --- | --- | --- |
+| cdrdao 1.2.6, the Windows package of its own project | GPL-2.0 or later, in the headers of `dao/main.cc` and `dao/ScsiIf-nt.cc` | Yes |
+| The four libraries beside it, from MSYS2 | LGPL-3.0 or later with the Cygwin exception; GPL-3.0 or later with the GCC exception, twice; LGPL-2.1 or later | Yes |
+| ffmpeg 9.1, the `lgpl-shared` build of BtbN, with about 100 libraries | LGPL-3.0 or later. Most of the libraries are BSD, MIT or Apache-2.0, and some LGPL or MPL | Yes |
+| Qt and PySide6 | LGPL-3.0, or GPL | Yes |
+| Python, with OpenSSL | PSF, and Apache-2.0 | Yes |
+| pykakasi | GPL-3.0-or-later | Yes |
+| anyascii, jaconv, deprecated, wrapt | ISC, MIT, MIT and BSD-2-Clause | Yes |
+| Archivo, the typeface | SIL Open Font License 1.1 | Yes |
+| The start of the program, from PyInstaller | GPL-2.0 or later, with an exception for what it packs | Yes |
+| The setup program, from Inno Setup | Its own, which asks for nothing here | It is not part of the program |
+| The Visual C++ runtime, from Python and Qt | Microsoft's, which allows shipping it | A system library for the GPL |
 
-## Before the first public installer
+cdrdao and ffmpeg run as separate programs. The libraries beside cdrdao were recognised by their
+checksums: each one is equal to the file in the MSYS2 package that the list names.
 
-- The Windows package of cdrdao also contains the MSYS2 runtime and the GCC and iconv libraries.
-  Each has its own licence and source. They still have to be listed one by one.
-- The ffmpeg used by the old engine is a full build: 164 MB for `ffmpeg.exe` and as much again for
-  `ffprobe.exe`. This program needs only audio decoding and resampling with libsoxr. A small build
-  of our own would be lighter, and its source and options would be ours to publish.
-- Put the source archives in the same release as the installer. That is the simplest way to meet
-  the GPL's source condition.
+## The source code that has to be offered
+
+Whoever gives somebody the installer also has to give, or offer in the same place, the source of
+exactly these versions:
+
+| For | Source |
+| --- | --- |
+| Handburned | This repository, at the commit of the installer |
+| cdrdao | `cdrdao-1.2.6.tar.bz2` of its project |
+| `msys-2.0.dll`, the two of GCC and `msys-iconv-2.dll` | The source packages of MSYS2: `msys2-runtime-3.6.5-1`, `gcc-15.2.0-1` and `libiconv-1.18-1` |
+| ffmpeg | ffmpeg at `b19b76de55`, the scripts that built it at `c749f2e`, and the libraries inside it, each at its revision |
+| Qt, PySide6 and pykakasi | The source archives of those versions |
+
+`installer/sources.py` gathers them in `dist/sources`. Put that folder next to the installer, in the
+same download or on the same USB stick. That is the simplest way to meet the licences.
+
+## Why this ffmpeg
+
+It had to be a known build, pinned by checksum, with the soxr resampler that the engine uses.
+
+| Build | Why not, or why |
+| --- | --- |
+| Gyan, essentials | No soxr |
+| acoustid, audio only, 7 MB | No soxr and none of the filters |
+| Gyan, full, the one used until now | Two programs of 164 MB, and more GPL parts whose source we would owe |
+| BtbN, `lgpl-shared` | Has soxr, shares its libraries between both programs, and its scripts name the exact revision of every part |
+
+It still is two thirds of the installed size, for a program that only needs audio. A build of our own
+with ffmpeg and soxr alone would take a few megabytes and need two source archives instead of 100.
 
 ## For a disc of MP3 files, later
 

@@ -7,6 +7,7 @@ cdrdao would not notice and would finish the disc.
 import os
 import shutil
 import subprocess
+import sys
 import threading
 import time
 from collections.abc import Callable
@@ -16,6 +17,9 @@ HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 def find(name: str) -> str | None:
+    if getattr(sys, "frozen", False):  # installed: only the programs that came with it
+        own = (Path(sys.executable).parent / "tools").glob(f"*/{name}.exe")
+        return next(map(str, own), None)
     places = [os.environ.get("CDAPP_TOOLS"), Path(__file__).parents[2] / ".tools"]
     for place in filter(None, places):
         for folder in (Path(place), Path(place, name)):

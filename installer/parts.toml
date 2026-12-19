@@ -1,0 +1,60 @@
+# What the installer carries that does not come from uv.lock, each thing pinned by its checksum.
+# build.py refuses a file that does not match.
+
+python = "3.13.11"  # the one that runs build.py goes inside
+
+[cdrdao]
+version = "1.2.6"
+url = "https://github.com/cdrdao/cdrdao/releases/download/rel_1_2_6/cdrdao126.zip"
+sha256 = "653e56c49f94771f87cd9f4ceefc255329714ba5066bd78e30edaa464c322a3a"
+take = ["cdrdao.exe", "msys-*.dll"]
+
+[ffmpeg]
+version = "n9.1-7-gb19b76de55"
+url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1.zip"
+sha256 = "6a8af335105d39a89a4314b03d913e5e2d37a54301ba3c88e9d4a02b04fdced7"
+take = ["*/bin/ffmpeg.exe", "*/bin/ffprobe.exe", "*/bin/*.dll"]
+
+[innosetup]  # makes the installer; only its small setup program goes inside
+version = "7.1.1"
+url = "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe"
+sha256 = "8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0"
+
+# The source of what is under the GPL or the LGPL. It has to be offered together with the installer;
+# sources.py gathers it. What is inside ffmpeg is in ffmpeg-parts.txt.
+
+[sources.cdrdao]
+url = "https://github.com/cdrdao/cdrdao/releases/download/rel_1_2_6/cdrdao-1.2.6.tar.bz2"
+sha256 = "0cf29e1183ffd8e4d167c403d7a6ea2109a2dd4cd97e61f80417cf1373220ff4"
+
+[sources.msys2-runtime]  # msys-2.0.dll
+url = "https://repo.msys2.org/msys/sources/msys2-runtime-3.6.5-1.src.tar.zst"
+sha256 = "f670a95a25e25679f1658840d8930eb11a0fe6ba22e748d657ee44235a3b628c"
+
+[sources.gcc]  # msys-gcc_s-seh-1.dll and msys-stdc++-6.dll
+url = "https://repo.msys2.org/msys/sources/gcc-15.2.0-1.src.tar.zst"
+sha256 = "711af8f46db0d55c092c2444c13f5e07fed02833944a4852b6b5023ed2eb1604"
+
+[sources.libiconv]  # msys-iconv-2.dll
+url = "https://repo.msys2.org/msys/sources/libiconv-1.18-1.src.tar.zst"
+sha256 = "f126a38c3b1f84c2240c44aeb3c824796cbf37d5c206a09ef83e58d55b82aa8a"
+
+[sources.qtbase]
+url = "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtbase-everywhere-src-6.12.1.tar.xz"
+sha256 = "cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53"
+
+[sources.qtsvg]
+url = "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtsvg-everywhere-src-6.12.1.tar.xz"
+sha256 = "6a7157a9a0556a129ae6582c7fbe57a0d6c0b83083cfcbd38d5d4a93b30c46e1"
+
+[sources.qtimageformats]
+url = "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtimageformats-everywhere-src-6.12.1.tar.xz"
+sha256 = "20a40732228cf0734c5b2335d4a816c1cab97dcdcc6d13073c0b1065e1c6c608"
+
+[sources.pyside6]
+url = "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.12.1-src/pyside-setup-everywhere-src-6.12.1.tar.xz"
+sha256 = "0aa1cc6fccad1a3d326c01a793597d2c7cc9c81a9da2c2dd37e5d0bab04f2300"
+
+[sources.pykakasi]
+url = "https://files.pythonhosted.org/packages/ad/32/2a8e213fd744459a03864af7cf4c6142ee061fc915757c8152d147b16015/pykakasi-2.3.0.tar.gz"
+sha256 = "fa052a8e63f59fb8d6569abbe719a8c9f9daf15ed27a67a56ab1705f0f67b0a1"

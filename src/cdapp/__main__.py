@@ -34,7 +34,20 @@ def load(simulated: bool):
 def main() -> int:
     parser = argparse.ArgumentParser(prog=NAME)
     parser.add_argument("--simulated", action="store_true", help="never touch a drive")
+    parser.add_argument(
+        "--check",
+        nargs=2,
+        type=Path,
+        metavar=("MUSIC", "RESULT"),
+        help="prepare a folder of music as for a burn, without writing to any disc",
+    )
     chosen, rest = parser.parse_known_args()
+    if chosen.check:
+        from .check import check
+
+        return check(*chosen.check)
+    # The installer looks for this name, and waits until the program is closed.
+    ctypes.windll.kernel32.CreateMutexW(None, False, NAME)
     # Without a name of its own, the taskbar would show Python's icon.
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(NAME)
     app = QApplication([sys.argv[0], *rest])
