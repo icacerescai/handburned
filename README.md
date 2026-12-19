@@ -8,19 +8,19 @@
 
 ## 1. Choose a folder
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/1-choose-dark.svg"><img src="docs/readme/1-choose-light.svg" width="100%" alt="Songs leave a folder called Mercado de noche. Each one becomes a ring on a blank disc."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/1-choose-en-dark.svg"><img src="docs/readme/1-choose-en-light.svg" width="100%" alt="Songs leave a folder called Car Mix. Each one becomes a ring on a blank disc."></picture>
 
 One folder becomes one CD. Handburned reads the names, the order and the length of the songs, and draws each one as a ring on the disc. It never changes your files.
 
 ## 2. Look it over
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/2-check-dark.svg"><img src="docs/readme/2-check-light.svg" width="100%" alt="The songs are listed beside the disc. The name of the record is corrected, and one song moves to another place in the list and on the disc. 50 of 80 minutes are used."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/2-check-en-dark.svg"><img src="docs/readme/2-check-en-light.svg" width="100%" alt="The songs are listed beside the disc. The name of the record is corrected, and one song moves to another place in the list and on the disc. 50 of 80 minutes are used."></picture>
 
 Correct a name, drag a song to another place or leave it out. If the music does not fit, the app tells you by how many minutes.
 
 ## 3. Press Burn
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/3-burn-dark.svg"><img src="docs/readme/3-burn-light.svg" width="100%" alt="The disc burns from the centre out. Seven songs are already blue. The eighth, Dos monedas, has the orange laser on it. Four are still to come."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/3-burn-en-dark.svg"><img src="docs/readme/3-burn-en-light.svg" width="100%" alt="The disc burns from the centre out. Seven songs are already blue. The eighth, Two Coins, has the orange laser on it. Four are still to come."></picture>
 
 Orange is the laser working now. Blue is music already burned. The app chooses the speed. At the end it checks where each song begins and opens the tray.
 
@@ -55,6 +55,6 @@ The installer is not signed yet. Edge may stop the download first, because few p
 
 ## Your disc is ready
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/5-finished-dark.svg"><img src="docs/readme/5-finished-light.svg" width="100%" alt="The finished disc turns over. Its name, mercado de noche, is written on it by hand with a marker."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/5-finished-en-dark.svg"><img src="docs/readme/5-finished-en-light.svg" width="100%" alt="The finished disc turns over. Its name, Car Mix, autumn 2003, is written on it by hand with a marker."></picture>
 
 <p align="center"><b>The laser wrote the music. You write the name.</b></p>

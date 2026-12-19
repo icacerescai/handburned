@@ -38,6 +38,14 @@ def tab_to(target, limit=80):
     raise AssertionError("Tab never reaches it")
 
 
+def by_one_band():
+    """The sample is a mix. This is a record, where no song has to show its artist."""
+    disc = sample()
+    for track in disc.tracks:
+        track.artist = disc.artist
+    return disc
+
+
 def test_the_whole_journey_with_the_keyboard(window, run):
     tab_to(window.strip.fits)
     press(Qt.Key.Key_Return)
@@ -54,6 +62,15 @@ def test_the_whole_journey_with_the_keyboard(window, run):
     run(window, at(Stage.READY))
     assert window.headline.text() == "Your CD is ready"
     assert QApplication.focusWidget() is window.main
+
+
+def test_the_sample_speaks_the_language_of_the_window(window):
+    window.strip.fits.click()
+    assert (window.disc.title, window.disc.tracks[2].title) == ("Car Mix", "Route 1")
+    window.language.click()
+    window.strip.long.click()
+    assert window.disc.title == "Mix Auto (edición completa)"
+    assert window.disc.tracks[-2].title == "Ruta 1 (en vivo)"
 
 
 def test_a_long_disc_cannot_be_burned_until_it_fits(window):
@@ -179,7 +196,7 @@ def titles(window):
 
 
 def test_songs_change_places_with_the_keyboard(window):
-    window.use_disc(sample())
+    window.use_disc(by_one_band())
     one, two, three, *_ = titles(window)
     field = window.songs.rows[0].title
     field.setFocus()
@@ -484,7 +501,7 @@ def test_one_other_name_serves_every_song_of_an_artist(window):
 
 
 def test_the_names_of_the_disc_get_the_same_help(window):
-    disc = sample()
+    disc = by_one_band()
     disc.title = "東京"
     window.use_disc(disc)
     assert window.cd_title.isVisible() and not window.cd_artist.isVisible()
@@ -682,7 +699,7 @@ def test_the_list_of_songs_never_opens_windows_of_its_own(window):
 
     watcher = Watcher()
     QApplication.instance().installEventFilter(watcher)
-    disc = sample()
+    disc = by_one_band()
     disc.tracks[0].artist = "Somebody else"
     window.use_disc(disc)
     QApplication.processEvents()

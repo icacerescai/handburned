@@ -8,19 +8,19 @@
 
 ## 1. Elegí una carpeta
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/1-choose-dark.svg"><img src="docs/readme/1-choose-light.svg" width="100%" alt="Las canciones salen de una carpeta llamada Mercado de noche. Cada una se vuelve un anillo en un disco en blanco."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/1-choose-es-dark.svg"><img src="docs/readme/1-choose-es-light.svg" width="100%" alt="Las canciones salen de una carpeta llamada Mix Auto. Cada una se vuelve un anillo en un disco en blanco."></picture>
 
 Una carpeta se convierte en un CD. Handburned lee los nombres, el orden y la duración de las canciones, y dibuja cada una como un anillo en el disco. Nunca cambia tus archivos.
 
 ## 2. Dale una mirada
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/2-check-dark.svg"><img src="docs/readme/2-check-light.svg" width="100%" alt="Las canciones están en una lista junto al disco. Se corrige el nombre del disco, y una canción cambia de lugar en la lista y en el disco. Van 50 de 80 minutos."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/2-check-es-dark.svg"><img src="docs/readme/2-check-es-light.svg" width="100%" alt="Las canciones están en una lista junto al disco. Se corrige el nombre del disco, y una canción cambia de lugar en la lista y en el disco. Van 50 de 80 minutos."></picture>
 
 Corregí un nombre, arrastrá una canción a otro lugar o dejala fuera. Si la música no cabe, la app te dice por cuántos minutos.
 
 ## 3. Presioná Grabar
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/3-burn-dark.svg"><img src="docs/readme/3-burn-light.svg" width="100%" alt="El disco se graba desde el centro hacia afuera. Siete canciones ya están en azul. La octava, Dos monedas, tiene encima el láser naranja. Faltan cuatro."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/3-burn-es-dark.svg"><img src="docs/readme/3-burn-es-light.svg" width="100%" alt="El disco se graba desde el centro hacia afuera. Siete canciones ya están en azul. La octava, Dos monedas, tiene encima el láser naranja. Faltan cuatro."></picture>
 
 El naranja es el láser trabajando ahora. El azul es la música ya grabada. La app elige la velocidad. Al final comprueba dónde empieza cada canción y abre la bandeja.
 
@@ -55,6 +55,6 @@ El instalador todavía no tiene firma. Puede que Edge frene antes la descarga, p
 
 ## Tu disco está listo
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/5-finished-dark.svg"><img src="docs/readme/5-finished-light.svg" width="100%" alt="El disco terminado se da vuelta. Su nombre, mercado de noche, está escrito a mano con marcador."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/5-finished-es-dark.svg"><img src="docs/readme/5-finished-es-light.svg" width="100%" alt="El disco terminado se da vuelta. Su nombre, Mix Auto, otoño del 2003, está escrito a mano con marcador."></picture>
 
 <p align="center"><b>El láser escribió la música. El nombre lo escribís vos.</b></p>

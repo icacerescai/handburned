@@ -28,7 +28,7 @@ def printed(made):
 
 @pytest.fixture
 def disc():
-    return Disc("Mercado de noche", "Ñandú", [song("一", "Ñandú"), song("El último 43", "Ana")])
+    return Disc("Mix Auto", "Ñandú", [song("一", "Ñandú"), song("El último 43", "Ana")])
 
 
 def on_the_disc(disc):
@@ -46,7 +46,7 @@ def test_the_names_come_back_as_asked(disc):
     good, lines = readback.compare(cdtext.all_names(disc), printed(on_the_disc(disc)))
     assert good
     assert lines[:3] == [
-        "CD  same       Mercado de noche / Ñandú",
+        "CD  same       Mix Auto / Ñandú",
         " 1  same       Track 1 / Ñandú",
         " 2  same       El último 43 / Ana",
     ]

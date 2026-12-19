@@ -1,24 +1,48 @@
-"""Invented records, so the program can be tried without any music."""
+"""An invented mix for the car, so the program can be tried without any music."""
 
 from pathlib import Path
 
 from .disc import Disc, Source, Track
 
-NAMES = [
-    ("Persianas", 214), ("El último 43", 187), ("Mercado de noche", 251), ("Sal en la radio", 228),
-    ("Nadie cierra la puerta", 305), ("Patio interior", 162), ("Cinta azul", 243),
-    ("Dos monedas", 199), ("La vecina del quinto", 276), ("Lluvia sobre zinc", 331),
-    ("Ventilador", 208), ("Volver a pie", 384),
-]  # fmt: skip
+SECONDS = [214, 187, 251, 228, 305, 162, 243, 199, 276, 331, 208, 384]
+NAMES = {
+    "es": [
+        ("Persianas", "Los Faroles de Zinc"), ("El último 43", "Vidrio y Sal"),
+        ("Ruta 1", "Los Faroles de Zinc"), ("Sal en la radio", "Cuarto Piso B"),
+        ("Nadie cierra la puerta", "La Vereda de Papel"), ("Patio interior", "Lámpara Chica"),
+        ("Cinta azul", "Vidrio y Sal"), ("Dos monedas", "Tren de las Seis"),
+        ("La vecina del quinto", "Cuarto Piso B"), ("Lluvia sobre zinc", "Los Faroles de Zinc"),
+        ("Ventilador", "Lámpara Chica"), ("Volver a pie", "La Vereda de Papel"),
+    ],
+    "en": [
+        ("Window Blinds", "Zinc Streetlamps"), ("The Last 43", "Glass and Salt"),
+        ("Route 1", "Zinc Streetlamps"), ("Salt on the Radio", "Fourth Floor B"),
+        ("Nobody Shuts the Door", "Paper Sidewalk"), ("Courtyard", "Small Lamp"),
+        ("Blue Tape", "Glass and Salt"), ("Two Coins", "Six O'Clock Train"),
+        ("The Neighbour on Five", "Fourth Floor B"), ("Rain on Zinc", "Zinc Streetlamps"),
+        ("Ceiling Fan", "Small Lamp"), ("Walking Home", "Paper Sidewalk"),
+    ],
+}  # fmt: skip
+# Another take of some songs: which one, how it is called, and its seconds.
 EXTRA = [
-    ("Persianas (ensayo)", 226), ("Cinta azul (en vivo)", 291), ("Ventilador (demo)", 190),
-    ("Mercado de noche (en vivo)", 468), ("Lluvia sobre zinc (larga)", 852),
+    (0, {"es": "ensayo", "en": "rehearsal"}, 226), (6, {"es": "en vivo", "en": "live"}, 291),
+    (10, {"es": "demo", "en": "demo"}, 190), (2, {"es": "en vivo", "en": "live"}, 468),
+    (9, {"es": "larga", "en": "long"}, 852),
 ]  # fmt: skip
+TITLE = {"es": "Mix Auto", "en": "Car Mix"}
+ALL_OF_IT = {"es": "edición completa", "en": "full edition"}
+MANY = {"es": "Varios artistas", "en": "Various artists"}
 
 
-def sample(too_long: bool = False) -> Disc:
-    artist = "Los Faroles"
-    songs = NAMES + EXTRA if too_long else NAMES
-    title = "Mercado de noche" + (" (edición completa)" if too_long else "")
+def sample(too_long: bool = False, language: str = "es") -> Disc:
+    names = NAMES[language]
+    songs = [(*song, seconds) for song, seconds in zip(names, SECONDS, strict=True)]
+    title = TITLE[language]
+    if too_long:
+        title += f" ({ALL_OF_IT[language]})"
+        for place, take, seconds in EXTRA:
+            name, artist = names[place]
+            songs.append((f"{name} ({take[language]})", artist, seconds))
     source = Source("flac", 44100, 2, 16)
-    return Disc(title, artist, [Track(Path(name), s, name, artist, source) for name, s in songs])
+    tracks = [Track(Path(name), s, name, artist, source) for name, artist, s in songs]
+    return Disc(title, MANY[language], tracks)

@@ -59,10 +59,10 @@ def main() -> None:
     save(en, "1-choose-no-burner-en")
     for shown in (en, es):
         shown.burner.pretend(None)
-    es.use_disc(sample())
+    es.use_disc(sample(language="es"))
     es.songs.rows[5].title.setFocus()
     save(es, "2-disc-fits-es")
-    en.use_disc(sample(too_long=True))
+    en.use_disc(sample(too_long=True, language="en"))
     save(en, "2-disc-too-long-en")
     es.start_burning()
     until(es, "3-burn-01-waiting-es", at(Stage.WAITING))
@@ -74,7 +74,7 @@ def main() -> None:
     es._toggle_details()
     until(es, "3-burn-06-checking-es", at(Stage.VERIFYING))
     until(es, "3-burn-07-ready-es", at(Stage.READY))
-    en.use_disc(sample())
+    en.use_disc(sample(language="en"))
     en.strip.outcome.setCurrentIndex(en.strip.outcome.findData(Scene.TWO_BURNERS))
     en.start_burning()
     until(en, "3-burn-choose-burner-en", at(Stage.CHOOSING))
@@ -88,7 +88,7 @@ def main() -> None:
     until(en, "3-burn-failed-en", at(Stage.FAILED))
     en.resize(900, 640)
     save(en, "small-failed-en")
-    en.use_disc(sample(too_long=True))
+    en.use_disc(sample(too_long=True, language="en"))
     save(en, "small-disc-en")
 
 

@@ -23,8 +23,8 @@ class Strip(QWidget):
         line.setContentsMargins(16, 0, 16, 0)
         self.label = typed(QLabel(), 13)
         self.fits, self.long = typed(Button(), 13), typed(Button(), 13)
-        self.fits.clicked.connect(lambda: self.chosen.emit(sample()))
-        self.long.clicked.connect(lambda: self.chosen.emit(sample(too_long=True)))
+        self.fits.clicked.connect(lambda: self._choose())
+        self.long.clicked.connect(lambda: self._choose(too_long=True))
         self.question, self.outcome = typed(QLabel(), 13), typed(Choice(), 13)
         for outcome in (None, *Scene, *Problem):
             self.outcome.addItem("", outcome)
@@ -34,7 +34,11 @@ class Strip(QWidget):
         for widget in (self.fits, self.long, self.question, self.outcome):
             line.addWidget(widget)
 
+    def _choose(self, too_long: bool = False) -> None:
+        self.chosen.emit(sample(too_long, self.language))
+
     def refresh(self, words: Words, enabled: bool) -> None:
+        self.language = words.language
         self.label.setText(words("sim.label"))
         self.fits.setText(words("sim.sample"))
         self.long.setText(words("sim.long"))
