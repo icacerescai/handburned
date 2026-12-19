@@ -5,6 +5,8 @@ place and width that it will have on the plastic. Orange is the laser working no
 already burned and cool.
 """
 
+from itertools import pairwise
+
 from PySide6.QtCore import QEasingCurve, QPointF, QRectF, Qt, QVariantAnimation, Signal
 from PySide6.QtGui import (
     QColor,
@@ -28,6 +30,7 @@ STOPS = [0.0, 0.16, 0.3, 0.52, 0.66, 0.82, 1.0]
 SILVER = ["#D3D9DD", "#F5F7F8", "#BCC5CB", "#DCE1E4", "#FFFFFF", "#C6CED3", "#D3D9DD"]
 HOT, WHITE_HOT = "#FF7A1A", "#FFF1DC"
 COOLS_IN = 4.5  # millimetres behind the laser
+ROOM = 3.0  # pixels that the line between two songs needs on each side to have its whole strength
 TINTS = [(0.60, "#E7A9B8"), (0.63, "#EBD9A0"), (0.69, "#A9DCC0"), (0.72, "#A8C6EE")]
 
 
@@ -266,12 +269,21 @@ class DiscView(QWidget):
         if end > begin:
             painter.fillPath(ring(begin, end, scale), QColor(31, 75, 153, 34))
         self._circle(painter, end * scale, QColor(40, 66, 96, 170), 1.6)
-        for seconds in self.bounds[:-1]:
+        places = [radius_at(min(seconds, CAPACITY)) * scale for seconds in self.bounds]
+        # The lines of very short songs would merge into a ring that looks burned. With this, the
+        # closer they are the lighter they get, and many together are as light as a few apart.
+        free = [ROOM, *(min(after - before, ROOM) for before, after in pairwise(places))]
+        for song, seconds in enumerate(self.bounds[:-1]):
             if seconds <= CAPACITY:
                 done = self.burnt > 0 and seconds <= self.burnt
                 light = QColor(255, 255, 255, 190 if self.checked else 60)
                 color = light if done else QColor(40, 66, 96, 95)
-                self._circle(painter, radius_at(seconds) * scale, color, 1)
+                strength = (free[song] + free[song + 1]) / (2 * ROOM)
+                if strength == 1:
+                    self._circle(painter, places[song], color, 1)
+                else:  # filled, because the joints of so many strokes would add up and show
+                    color.setAlphaF(color.alphaF() * strength)
+                    painter.fillPath(ring(places[song] - 0.5, places[song] + 0.5, 1), color)
         for song, strength, done in ((self.highlight, 150, 0.0), (self.song, 46, self.burnt)):
             if song is not None and song + 1 < len(self.bounds):
                 start, end = (min(s, CAPACITY) for s in self.bounds[song : song + 2])
