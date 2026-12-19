@@ -3,8 +3,10 @@
 import ctypes
 import json
 import sys
+from pathlib import Path
 
 import pytest
+from PySide6.QtGui import QImage
 from test_folder import needs_tools
 
 from cdapp import __main__, programs, start
@@ -86,3 +88,39 @@ def test_a_check_prepares_the_music_and_never_asks_to_write(tmp_path, music, mon
     assert (tmp_path / "result" / "master.wav").stat().st_size > 9 * 44100 * 4
     assert {"write", "simulate", "unlock", "blank"}.isdisjoint(asked)
     assert "read-test" in asked
+
+
+@needs_tools
+def test_a_check_without_a_burner_asks_no_drive(tmp_path, music, monkeypatch):
+    asked = []
+
+    def run(self, command, **_options):
+        asked.append(command[1])
+        return real(self, command, **_options) if "ffmpeg" in command[0] else ""
+
+    real = programs.Runner.run
+    monkeypatch.setattr(programs.Runner, "run", run)
+    monkeypatch.setattr("cdapp.engine.find", lambda name: programs.find(name) or name)
+    assert check(music, tmp_path / "result", burner=False) == 0
+    assert {"scanbus", "drive-info", "disk-info", "read-toc"}.isdisjoint(asked)
+    assert "read-test" in asked
+
+
+def test_the_symbol_of_setup_has_no_box_and_air_around_it(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "installer"))
+    import build
+
+    monkeypatch.setattr(build, "WORK", tmp_path)
+    pictures = sorted(build.symbols().glob("*.png"))
+    assert len(pictures) == 2 * len(build.SIDES)
+    for picture in pictures:
+        image = QImage(str(picture))
+        side = image.width()
+        assert (side, side) == (image.height(), int(picture.stem.split("-")[1]))
+        painted = [
+            (x, y) for x in range(side) for y in range(side) if image.pixelColor(x, y).alpha()
+        ]
+        for low, high in ((min(where), max(where)) for where in zip(*painted, strict=True)):
+            assert low >= side * 0.15 and high < side * 0.85
+        left, top = (min(where) for where in zip(*painted, strict=True))
+        assert (left, top) not in painted  # the corner of a circle is empty, and that of a box not

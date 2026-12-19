@@ -36,8 +36,9 @@ exactly these versions:
 | ffmpeg | ffmpeg at `b19b76de55`, the scripts that built it at `c749f2e`, and the libraries inside it, each at its revision |
 | Qt, PySide6 and pykakasi | The source archives of those versions |
 
-`installer/sources.py` gathers them in `dist/sources`. Put that folder next to the installer, in the
-same download or on the same USB stick. That is the simplest way to meet the licences.
+`installer/sources.py` gathers them in `dist/sources`, and the build packs them in
+`Handburned-<version>-sources.tar`. Put that file next to the installer, in the same download or on
+the same USB stick. That is the simplest way to meet the licences.
 
 ## Why this ffmpeg
 

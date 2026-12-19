@@ -18,8 +18,8 @@ from .folder import FolderError, read_folder
 class BeforeTheLaser(Job):
     """The same job as a burn. It leaves what would be burned in `kept` and ends there."""
 
-    def __init__(self, kept: Path, report: dict, *arguments):
-        self.kept, self.report = kept, report
+    def __init__(self, kept: Path, report: dict, burner: bool, *arguments):
+        self.kept, self.report, self.burner = kept, report, burner
         super().__init__(*arguments)
 
     def _run(self) -> None:
@@ -28,6 +28,8 @@ class BeforeTheLaser(Job):
             raise Failed(Problem.MISSING)
         self.report["tools"] = asdict(self.tools)
         try:
+            if not self.burner:
+                raise Failed(Problem.NO_BURNER)
             self.drive = self._find_drive()
             self.report["drive"] = asdict(self.drive)
             if self._windows_sees_a_disc() and (disc_in := self._look()):
@@ -42,8 +44,11 @@ class BeforeTheLaser(Job):
             shutil.copyfile(self.runner.work / name, self.kept / name)
 
 
-def check(music: Path, result: Path) -> int:
-    """Write `report.json` in `result`, with the recording that would be burned. 0 if it is good."""
+def check(music: Path, result: Path, burner: bool = True) -> int:
+    """Write `report.json` in `result`, with the recording that would be burned. 0 if it is good.
+
+    Without `burner` no drive is asked for anything, not even which one it is.
+    """
     result.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
     report: dict = {"lines": lines}
@@ -58,7 +63,7 @@ def check(music: Path, result: Path) -> int:
     try:
         disc = read_folder(music)
         report["songs"] = [[track.title, track.source.codec] for track in disc.chosen]
-        BeforeTheLaser(result, report, disc, first, Choices()).run()
+        BeforeTheLaser(result, report, burner, disc, first, Choices()).run()
     except FolderError as error:
         report["problem"] = f"{error.trouble.value} {error.name}".strip()
     except Exception:

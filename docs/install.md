@@ -57,7 +57,8 @@ PATH, and goes through all this:
 - a search in every file for the names, folders and burned music of the PC that built it;
 - a copy that lost a file, an update over an older version, and the uninstaller.
 
-Its windows open on a desktop that nobody sees. It never writes on a disc.
+Its windows open on a desktop that nobody sees. It never writes on a disc. `--without-burner` does not
+even ask which drives there are, for when one is busy.
 
 The installed program can be tried on any PC in the same way, without a window:
 
@@ -65,11 +66,13 @@ The installed program can be tried on any PC in the same way, without a window:
 & "$env:LOCALAPPDATA\Programs\Handburned\Handburned.exe" --check C:\folder\of\music C:\folder\of\result
 ```
 
-It leaves `report.json` and the recording that would be burned.
+It leaves `report.json` and the recording that would be burned. `--simulated` before `--check` leaves
+the drives alone.
 
 ## Offer it
 
-Put the folder `dist/sources` next to the installer, see `docs/licences.md`. This makes it:
+The build also leaves `Handburned-<version>-sources.tar`. Put it next to the installer, see
+`docs/licences.md`. It packs the folder `dist/sources`, which this fills the first time:
 
 ```powershell
 uv run --locked --group installer python installer/sources.py

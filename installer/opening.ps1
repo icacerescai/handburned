@@ -1,7 +1,7 @@
 # How long the program takes to be usable: its first button is there and the drawing has gone.
 # With -Skip a key is sent as soon as the window exists, which ends the drawing.
-# Prints one line for each start: milliseconds until the window, and until it can be used.
-param([string]$Program, [string]$Name, [int]$Times = 1, [switch]$Skip)
+# With -Simulated no drive is touched. Prints one line for each start: milliseconds until the window, and until it can be used.
+param([string]$Program, [string]$Name, [int]$Times = 1, [switch]$Skip, [switch]$Simulated)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $post = '[DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr w, uint m, IntPtr a, IntPtr b);'
@@ -17,9 +17,9 @@ $button = Named 'Choose folder', 'Elegir carpeta'
 $drawing = Named $Name
 
 for ($turn = 0; $turn -lt $Times; $turn++) {
-    while (Get-Process cdrdao -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 300 }
+    while (-not $Simulated -and (Get-Process cdrdao -ErrorAction SilentlyContinue)) { Start-Sleep -Milliseconds 300 }
     $clock = [Diagnostics.Stopwatch]::StartNew()
-    $process = [Diagnostics.Process]::Start($Program)
+    $process = if ($Simulated) { [Diagnostics.Process]::Start($Program, '--simulated') } else { [Diagnostics.Process]::Start($Program) }
     $mine = New-Object Windows.Automation.AndCondition($drawing,
         (New-Object Windows.Automation.PropertyCondition($ui::ProcessIdProperty, $process.Id)))
     $window = $null

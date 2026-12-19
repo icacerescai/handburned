@@ -61,6 +61,7 @@ SONGS = {  # what each file is, and how ffmpeg makes it
 }
 EXACT = 1  # position of the song whose samples reach the disc untouched
 SECONDS = 6
+NO_DRIVE = ["--simulated"] if "--without-burner" in sys.argv else []  # no drive is even asked
 
 
 def clean() -> dict[str, str]:
@@ -109,6 +110,8 @@ def powershell(*command: str, seconds: float = 180) -> str:
 
 
 def wait_for_the_burner() -> None:
+    if NO_DRIVE:
+        return
     limit = time.monotonic() + 300
     ask = ["tasklist", "/FI", "IMAGENAME eq cdrdao.exe"]
     while b"cdrdao.exe" in subprocess.run(ask, capture_output=True).stdout:
@@ -140,7 +143,7 @@ def check_music(label: str) -> None:
     """Prepare the whole recording with the installed program, and compare it with the source."""
     wait_for_the_burner()
     result = TEST / f"result {label}"
-    code = run(PLACE / f"{NAME}.exe", "--check", MUSIC, result)
+    code = run(PLACE / f"{NAME}.exe", "--check", MUSIC, result, *NO_DRIVE)
     if not (result / "report.json").exists():
         why = RECORDS / "could-not-open.txt"
         good("it starts", False, why.read_text("utf-8") if why.exists() else code)
@@ -305,9 +308,13 @@ def check_window() -> None:
         refused = run(SETUP, *QUIET)
         untouched = (PLACE / f"{NAME}.exe").stat() == before
         good("setup does not touch it while it is open", refused != 0 and untouched, refused)
-    wait_for_the_burner()
-    with opened() as process:
-        use(process, "see=^(Blank CD|CD vac|.* (ready|lista)[.])")
+    if not NO_DRIVE:
+        wait_for_the_burner()
+        with opened() as process:
+            use(
+                process,
+                "see=^(Blank CD|CD vac|This (CD|disc) |Este (CD|disco) |.* (ready|lista)[.])",
+            )
 
 
 def check_start() -> None:
@@ -315,7 +322,8 @@ def check_start() -> None:
     script = str(HERE / "opening.ps1")
     call = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script]
     call[0] = shutil.which("powershell")
-    call += ["-Program", str(PLACE / f"{NAME}.exe"), "-Name", NAME, "-Times"]
+    call += ["-Program", str(PLACE / f"{NAME}.exe"), "-Name", NAME]
+    call += ["-Simulated", "-Times"] if NO_DRIVE else ["-Times"]
 
     def times(count: int, *options: str) -> list[int]:
         wait_for_the_burner()
@@ -380,7 +388,7 @@ def check_broken() -> None:
     for lost in ("PySide6/QtWidgets.pyd", "unicodedata.pyd"):
         file = PLACE / "_internal" / lost
         file.rename(away := file.with_suffix(".away"))
-        process = subprocess.Popen([str(PLACE / f"{NAME}.exe")], env=clean(), cwd=HOME)
+        process = subprocess.Popen([str(PLACE / f"{NAME}.exe"), *NO_DRIVE], env=clean(), cwd=HOME)
         try:
             use(process, "see=could-not-open.txt")
         finally:
@@ -468,6 +476,7 @@ def forget() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--keep", action="store_true", help="leave the test folder")
+    parser.add_argument("--without-burner", action="store_true", help="touch no drive at all")
     parser.add_argument("--here", action="store_true", help="on this desktop, with its windows")
     chosen = parser.parse_args()
     if not chosen.here:

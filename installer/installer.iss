@@ -1,4 +1,4 @@
-﻿; The installer. build.py runs it and gives it Name, Version, Source, Icon, Logo and Compression.
+﻿; The installer. build.py runs it and gives it Name, Version, Source, Icon, Symbols and Compression.
 
 [Setup]
 AppId={{7C0B2C4E-5C0B-4B86-9B57-5D0F6E1B7A31}
@@ -22,8 +22,12 @@ CloseApplications=no
 SetupIconFile={#Icon}
 UninstallDisplayIcon={app}\{#Name}.exe
 UninstallDisplayName={#Name}
-WizardStyle=modern
-WizardSmallImageFile={#Logo}\png\icono-512.png
+; Light or dark, as Windows is.
+WizardStyle=modern dynamic
+WizardSmallImageFile={#Symbols}\light-*.png
+WizardSmallImageFileDynamicDark={#Symbols}\dark-*.png
+WizardImageFile={#Symbols}\last\light-*.png
+WizardImageFileDynamicDark={#Symbols}\last\dark-*.png
 Compression={#Compression}
 SolidCompression=yes
 
@@ -31,7 +35,32 @@ SolidCompression=yes
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 
+[Messages]
+; Inno Setup speaks of "usted". These are the sentences that a person sees, as the program speaks.
+es.WizardReady=Listo para instalar
+es.ReadyLabel1=[name] se va a instalar en tu PC.
+es.ReadyLabel2b=Presioná Instalar para seguir.
+es.WizardPreparing=Preparando la instalación
+es.PreparingDesc=Esperá mientras se prepara la instalación de [name].
+es.CannotContinue=No se puede seguir. Presioná Cancelar para salir.
+es.InstallingLabel=Esperá mientras se instala [name].
+es.FinishedHeadingLabel=[name] ya está instalado
+es.FinishedLabel=Lo encontrás en el menú Inicio.
+es.FinishedLabelNoIcons=Lo encontrás en el menú Inicio.
+es.ClickFinish=Presioná Finalizar para cerrar esta ventana.
+es.SetupAppRunningError=%1 está abierto.%n%nCerralo y presioná Aceptar para seguir, o Cancelar para salir.
+es.UninstallAppRunningError=%1 está abierto.%n%nCerralo y presioná Aceptar para seguir, o Cancelar para salir.
+es.ExitSetupTitle=Salir de la instalación
+es.ExitSetupMessage=La instalación no terminó. Si salís ahora, el programa no queda instalado.%n%nPodés volver a abrir el instalador cuando quieras.%n%n¿Querés salir?
+es.SetupAborted=La instalación no terminó.%n%nSolucioná el problema y volvé a abrir el instalador.
+es.ConfirmUninstall=¿Querés desinstalar %1?
+es.WizardUninstalling=Desinstalación
+es.UninstallStatusLabel=Esperá mientras se desinstala %1.
+es.UninstalledAll=%1 se desinstaló de tu PC.
+es.UninstalledMost=%1 se desinstaló, pero quedaron algunos archivos. Podés borrarlos a mano.
+
 [CustomMessages]
+es.LaunchProgram=Abrir %1
 en.Burning=A CD is still being burned. Wait until the burner opens its tray, then try again.
 es.Burning=Todavía se está grabando un CD. Esperá a que la grabadora abra la bandeja y probá de nuevo.
 en.Records=Do you also want to delete the records of your burns? They only help to find out why a burn went wrong. Your music is not touched.
@@ -42,9 +71,13 @@ es.Records=¿Querés borrar también los registros de tus grabaciones? Solo sirv
 Type: filesandordirs; Name: "{app}\_internal"
 Type: filesandordirs; Name: "{app}\tools"
 Type: filesandordirs; Name: "{app}\licences"
+Type: filesandordirs; Name: "{app}\symbols"
 
 [Files]
 Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+; For the window of the uninstaller, which has no images of its own.
+Source: "{#Symbols}\*.png"; DestDir: "{app}\symbols"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#Name}"; Filename: "{app}\{#Name}.exe"; AppUserModelID: "{#Name}"
@@ -77,6 +110,39 @@ begin
     Result := CustomMessage('Burning')
   else
     Result := '';
+end;
+
+{ The path of each file that is copied says nothing to a person. }
+procedure InitializeWizard();
+begin
+  WizardForm.FilenameLabel.Hide();
+end;
+
+{ The same symbol as in Setup, in the same place. Without it the window keeps the icon of the program. }
+procedure InitializeUninstallProgressForm();
+var
+  Image: TBitmapImage;
+  Side: Integer;
+  Symbol: String;
+begin
+  Image := UninstallProgressForm.WizardSmallBitmapImage;
+  Side := UninstallProgressForm.MainPanel.Height;
+  if IsDarkInstallMode() then
+    Symbol := 'dark-'
+  else
+    Symbol := 'light-';
+  Symbol := ExpandConstant('{app}\symbols\') + Symbol;
+  if FileExists(Symbol + IntToStr(Side) + '.png') then
+    Symbol := Symbol + IntToStr(Side) + '.png'
+  else
+    Symbol := Symbol + '{#Largest}.png';
+  try
+    Image.PngImage.LoadFromFile(Symbol);
+    Image.Stretch := True;
+    Image.SetBounds(UninstallProgressForm.MainPanel.ClientWidth - Side, 0, Side, Side);
+  except
+    Log('no symbol: ' + GetExceptionMessage());
+  end;
 end;
 
 function InitializeUninstall(): Boolean;

@@ -45,7 +45,7 @@ def main() -> int:
     if chosen.check:
         from .check import check
 
-        return check(*chosen.check)
+        return check(*chosen.check, burner=not chosen.simulated)
     # The installer looks for this name, and waits until the program is closed.
     ctypes.windll.kernel32.CreateMutexW(None, False, NAME)
     # Without a name of its own, the taskbar would show Python's icon.

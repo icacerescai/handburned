@@ -20,11 +20,11 @@ TOP = """# What {name} carries
 
 {name} {version} is free software, under the GPL-3.0-or-later. These are the parts of others that
 travel with it. Their licences are in this folder. The source code of all of them is offered by
-whoever gave you the installer, in the folder `sources` that goes with it.
+whoever gave you the installer, in the file of sources that goes with it.
 
 {name} es software libre. Estas son las partes de otros que trae. Sus licencias están en esta
-carpeta. El código fuente de todas lo ofrece quien te dio el instalador, en la carpeta `sources`
-que lo acompaña.
+carpeta. El código fuente de todas lo ofrece quien te dio el instalador, en el archivo
+`sources` que lo acompaña.
 """
 
 
