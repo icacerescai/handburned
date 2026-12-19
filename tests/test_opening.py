@@ -73,10 +73,10 @@ def test_the_laser_draws_the_logo_and_the_window_takes_its_place(home):
     assert home.isVisible() and opening.isVisible()
     assert until(lambda: opening.seconds > WRITING * 0.6)
     disc_begins, stem = (231, 124), (93, 120)
-    assert color_at(home, *stem) == ON_LIGHT[0]  # the h is there, and the disc is not closed
-    assert color_at(home, 24, 128) != ON_LIGHT[1]
+    assert color_at(home, *stem) == ON_LIGHT  # the h is there, and the disc is not closed
+    assert color_at(home, 24, 128) != ON_LIGHT
     assert until(lambda: opening.drawn)
-    assert color_at(home, *disc_begins) == color_at(home, 24, 128) == ON_LIGHT[1]
+    assert color_at(home, *disc_begins) == color_at(home, 24, 128) == ON_LIGHT
     hold.set()
     assert until(lambda: opened(home))
     assert [w for w in QApplication.topLevelWidgets() if w.isVisible()] == [home]
@@ -153,7 +153,7 @@ def test_without_animations_the_logo_is_whole_from_the_first_moment(home, monkey
     hold = threading.Event()
     home = home(hold)
     assert home.opening.drawn and not home.opening._beat.isActive()
-    assert color_at(home, 24, 128) == ON_LIGHT[1]
+    assert color_at(home, 24, 128) == ON_LIGHT
     hold.set()
     seen = []
     home.opening.over.connect(lambda: seen.append(home.opening.left))
@@ -166,8 +166,8 @@ def test_on_dark_paper_the_logo_has_its_light_colors(home, monkeypatch):
     theme.follow_windows()
     home = home(threading.Event())
     home.opening.skip()
-    assert color_at(home, 24, 128) == ON_DARK[1]
-    assert color_at(home, 93, 120) == ON_DARK[0]
+    assert color_at(home, 24, 128) == ON_DARK
+    assert color_at(home, 93, 120) == ON_DARK
 
 
 @pytest.mark.parametrize("where", ["reading", "building"])
@@ -222,7 +222,7 @@ def test_the_drawing_is_the_one_of_the_brand():
 
 
 @pytest.mark.parametrize("dark", [False, True])
-def test_all_of_it_cools_to_blue(app, dark):
+def test_all_of_it_cools_to_one_blue(app, dark):
     """Orange is only for the laser and what it has just written."""
     logo = cdapp.opening.Logo(dark)
 
@@ -246,6 +246,14 @@ def test_all_of_it_cools_to_blue(app, dark):
     after = WRITING - COLD + 0.15
     assert warm(after, lambda x, y: logo.h.contains(QPointF(x, y))) == 0
     assert warm(after, lambda x, y: True) > 0
+
+    picture = QImage(256, 256, QImage.Format.Format_RGB32)
+    picture.fill(Qt.GlobalColor.white)
+    painter = QPainter(picture)
+    logo.paint_whole(painter)
+    painter.end()
+    colors = {picture.pixelColor(x, y).name() for x in range(256) for y in range(256)}
+    assert colors == {"#ffffff", (ON_DARK if dark else ON_LIGHT).lower()}
 
 
 def test_the_icon_is_the_one_of_the_brand():

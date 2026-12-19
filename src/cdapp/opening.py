@@ -42,14 +42,12 @@ PACE = LIFTED / (WRITING - COLD)  # it writes faster than there, and the end has
 NIB = 36  # wider than the stroke, which is cut to its outline
 SHADES = 40  # steps of colour from hot to cold
 
-# Everything the laser writes loses its heat as metal does, and ends in the blue of a burned disc.
-# The h and the disc have each their own blue, far enough apart to read the h at 16 pixels.
+# The laser burns in orange. What it wrote loses its heat as metal does, and all of it ends in one
+# blue, the one of a burned disc.
 HEAT_ON_LIGHT = ((0, "#FFC46B"), (0.12, "#FB8A24"), (0.34, "#DE4E0A"), (0.56, "#A32C3A"))
 HEAT_ON_DARK = ((0, "#FFF0CF"), (0.12, "#FFB45C"), (0.34, "#FF6F1A"), (0.56, "#C23F4A"))
-ON_LIGHT = ("#13326B", "#4583D4")  # the h, the disc
-ON_DARK = ("#C6DDFB", "#3F80D8")
+ON_LIGHT, ON_DARK = "#1F4B99", "#7FA6D6"
 VIOLET = 0.78, "#5A3A86", "#7C5BB0"  # the last colour before blue, on light and on dark
-PARTED = 0.56  # from here on the h and the disc go each to its own blue
 BEAM, CORE = "#FF7A1A", "#FFF6E4"
 
 
@@ -132,54 +130,42 @@ class Logo:
     """The logo at any moment of its drawing, in the box of 256 of the original."""
 
     def __init__(self, dark: bool):
-        self.colors = ON_DARK if dark else ON_LIGHT
+        self.blue = QColor(ON_DARK if dark else ON_LIGHT)
         self.h, self.disc = shape(drawing.H), shape(drawing.DISC)
-        self.box = self.h.boundingRect().united(self.disc.boundingRect())
+        self.whole = shape(drawing.H + drawing.DISC)  # in one piece, or a thin line shows between
+        self.box = self.whole.boundingRect()
         heat = HEAT_ON_DARK if dark else HEAT_ON_LIGHT
-        violet = (VIOLET[0], VIOLET[1 + dark])
-        of_h, of_disc = (cooling((*heat, violet, (1, blue))) for blue in self.colors)
-        parted = next(at for at, (age, _) in enumerate(of_h) if age >= PARTED * COLD * PACE)
+        self.shades = cooling((*heat, (VIOLET[0], VIOLET[1 + dark]), (1, self.blue.name())))
         stem = Stroke(drawing.STEM, drawing.STEM_WRITTEN)
         line = Stroke(drawing.LINE, drawing.LINE_WRITTEN)
-        down, along = shape(drawing.STEM_OUTLINE), shape(drawing.LINE_OUTLINE)
-        cold = COLD * PACE
         # The nib is wide, and the disc passes close to the h: neither may leave its color there.
         meet = next(
             length
             for point, length in zip(line.points, line.reached, strict=True)
             if self.disc.contains(point)
         )
-        all_of_it, to_h = (0.0, float("inf")), (0.0, meet + NIB)
-        to_disc, from_disc = (meet - NIB, float("inf")), (meet + NIB, float("inf"))
-        # Each with the part of the line it may paint, and the age at which another takes its place.
-        self.trail = (
-            (stem, down, all_of_it, of_h, cold),
-            (line, along, to_h, of_h[:parted], of_h[parted][0]),
-            (line, self.disc, from_disc, of_h[:parted], of_h[parted][0]),
-            (line, self.h, to_h, of_h[parted:], cold),
-            (line, self.disc, to_disc, of_disc[parted:], cold),
-        )
-        self.cooled = (
-            (stem, down, all_of_it, QColor(self.colors[0])),
-            (line, self.h, to_h, QColor(self.colors[0])),
-            (line, self.disc, to_disc, QColor(self.colors[1])),
+        # Each with the part of the line it may paint.
+        self.strokes = (
+            (stem, shape(drawing.STEM_OUTLINE), (0.0, float("inf"))),
+            (line, shape(drawing.LINE_OUTLINE), (0.0, meet + NIB)),
+            (line, self.disc, (meet + NIB, float("inf"))),
         )
 
     def paint_whole(self, painter: QPainter) -> None:
-        painter.fillPath(self.disc, QColor(self.colors[1]))
-        painter.fillPath(self.h, QColor(self.colors[0]))
+        painter.fillPath(self.whole, self.blue)
 
     def paint_cooled(self, painter: QPainter, before: float, seconds: float) -> None:
         """What has cooled between two moments. It stays as it is, so it is painted only once."""
-        for stroke, outline, limits, color in self.cooled:
+        for stroke, outline, limits in self.strokes:
             start, end = (stroke.length(moment - COLD * PACE) for moment in (before, seconds))
-            self._write(painter, stroke, outline, limits, [(start, end, color)])
+            self._write(painter, stroke, outline, limits, [(start, end, self.blue)])
 
     def paint_trail(self, painter: QPainter, seconds: float) -> None:
         """What is still hot, and the laser."""
-        for stroke, outline, limits, colors, until in self.trail:
-            ends = [stroke.length(seconds - age) for age in (*(age for age, _ in colors), until)]
-            parts = zip(ends[1:], ends, (color for _, color in colors), strict=False)
+        ages = (*(age for age, _ in self.shades), COLD * PACE)
+        for stroke, outline, limits in self.strokes:
+            ends = [stroke.length(seconds - age) for age in ages]
+            parts = zip(ends[1:], ends, (color for _, color in self.shades), strict=False)
             self._write(painter, stroke, outline, limits, parts)
         self._laser(painter, seconds)
 
