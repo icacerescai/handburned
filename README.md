@@ -4,7 +4,7 @@
 
 <p align="center"><b>Choose a folder of music, press Burn, and get a CD for the stereo or the car.</b><br>You bring the music. The app supplies the rest.</p>
 
-<p align="center">Free, for Windows. <a href="#how-to-get-it">The installer is not ready yet.</a></p>
+<p align="center">Free, for Windows. <a href="https://github.com/icacerescai/handburned/releases/latest"><b>Download it.</b></a></p>
 
 ## 1. Choose a folder
 
@@ -42,15 +42,14 @@ This drawing burns in one minute, about as long as it takes to read the rest of 
 ### What does not work yet
 
 - Burning is new. It has burned two real discs, one of them with 99 songs. Read back, every sample on both was [the one that was sent](docs/exact.md). Both were burned on the same burner, so yours may behave differently.
-- There is no installer.
 - It does not burn rewritable CDs, DVDs or discs of files.
 - It is for Windows only.
 
 ### How to get it
 
-There is nothing to download yet. The installer will appear on this page. You will need a CD burner and a blank CD-R.
+[Download the installer](https://github.com/icacerescai/handburned/releases/latest) and open it. It takes less than a minute, asks for no password and brings everything it needs. You will need Windows 10 or 11, a CD burner and a blank CD-R.
 
-The installer will be unsigned, so Windows will warn you that it does not know the app. Choose **More info** and then **Run anyway** to continue. If you prefer to see the code first, all of it is here, and [you can run it from the source](docs/building.md).
+The installer is not signed yet, so Windows warns you that it does not know the app. Choose **More info** and then **Run anyway** to continue. If Smart App Control is on, Windows blocks it without that button, and Handburned cannot be installed on that PC for now. If you prefer to see the code first, all of it is here, and [you can run it from the source](docs/building.md).
 
 <sub>Handburned is free software under the [GPL, version 3 or later](LICENSE). It relies on [other free programs](docs/licences.md). The record in the pictures is invented.</sub>
 

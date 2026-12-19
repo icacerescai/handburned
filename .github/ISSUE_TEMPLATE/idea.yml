@@ -1,0 +1,10 @@
+name: An idea / Una idea
+description: Something that would make burning a CD easier. / Algo que haría más fácil grabar un CD.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do? / ¿Qué te gustaría hacer?
+    validations:
+      required: true

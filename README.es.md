@@ -4,7 +4,7 @@
 
 <p align="center"><b>Elegí una carpeta de música, presioná Grabar y tendrás un CD para el equipo o el auto.</b><br>Vos ponés la música. La app pone el resto.</p>
 
-<p align="center">Gratis, para Windows. <a href="#cómo-conseguirla">El instalador todavía no está listo.</a></p>
+<p align="center">Gratis, para Windows. <a href="https://github.com/icacerescai/handburned/releases/latest"><b>Descargala.</b></a></p>
 
 ## 1. Elegí una carpeta
 
@@ -42,15 +42,14 @@ Este dibujo se graba en un minuto, más o menos lo que lleva leer el resto de la
 ### Qué no funciona todavía
 
 - La grabación es nueva. Ya grabó dos discos de verdad, uno de ellos con 99 canciones. Al releerlos, cada muestra era [la que se había enviado](docs/exact.md) (en inglés). Los dos se grabaron en la misma grabadora, así que la tuya puede comportarse distinto.
-- No hay instalador.
 - No graba CD regrabables, DVD ni discos de archivos.
 - Es solo para Windows.
 
 ### Cómo conseguirla
 
-Todavía no hay nada para descargar. El instalador aparecerá en esta página. Necesitarás una grabadora de CD y un CD-R en blanco.
+[Descargá el instalador](https://github.com/icacerescai/handburned/releases/latest) y abrilo. Tarda menos de un minuto, no pide contraseña y trae todo lo que necesita. Vas a necesitar Windows 10 u 11, una grabadora de CD y un CD-R en blanco.
 
-El instalador no tendrá firma, así que Windows te avisará que no conoce la app. Para seguir, elegí **Más información** y después **Ejecutar de todas formas**. Si preferís ver antes el código, está todo aquí, y [podés abrirla desde el código](docs/building.md) (en inglés).
+El instalador todavía no tiene firma, así que Windows te avisa que no conoce la app. Para seguir, elegí **Más información** y después **Ejecutar de todas formas**. Si está activado el Control inteligente de aplicaciones, Windows lo bloquea sin darte ese botón, y por ahora Handburned no se puede instalar en esa PC. Si preferís ver antes el código, está todo aquí, y [podés abrirla desde el código](docs/building.md) (en inglés).
 
 <sub>Handburned es software libre bajo la [GPL, versión 3 o posterior](LICENSE). Se apoya en [otros programas libres](docs/licences.md). El disco de las imágenes es inventado.</sub>
 

@@ -1,0 +1,33 @@
+name: How it went with my burner / Cómo me fue con mi grabadora
+description: It worked, or it did not. Both help. / Anduvo o no anduvo. Las dos cosas sirven.
+labels: [burner]
+body:
+  - type: input
+    id: burner
+    attributes:
+      label: Burner / Grabadora
+      description: The name is at the bottom of the first screen. / El nombre está abajo, en la primera pantalla.
+      placeholder: ASUS SDRW-08U7M-U
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: How did it go? / ¿Cómo te fue?
+      options:
+        - The CD plays well / El CD suena bien
+        - It burned, but something is wrong with the CD / Grabó, pero el CD tiene un problema
+        - It did not burn / No grabó
+        - It did not install or open / No se instaló o no abrió
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows
+      placeholder: Windows 11
+  - type: textarea
+    id: more
+    attributes:
+      label: What happened? / ¿Qué pasó?
+      description: If it failed, open "Show technical details" in the app and paste them here. They can include the names of your songs, so delete what you do not want to share. / Si falló, abrí «Ver detalles técnicos» en la app y pegalos acá. Pueden incluir los nombres de tus canciones; borrá lo que no quieras compartir.
