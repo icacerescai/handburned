@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+dist/
+build/
+shots/
+.tools/
+.work/
+__pycache__/
+.skills/

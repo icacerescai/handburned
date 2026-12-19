@@ -1,0 +1,61 @@
+<p align="center"><a href="README.md"><img src="docs/readme/flag-gb.svg" height="13" alt=""> English</a> &nbsp;·&nbsp; <img src="docs/readme/flag-py.svg" height="13" alt=""> <b>Español</b></p>
+
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/0-handburned-dark.svg"><img src="docs/readme/0-handburned-light.svg" width="100%" alt="Handburned"></picture></h1>
+
+<p align="center"><b>Elegí una carpeta de música, presioná Grabar y tendrás un CD para el equipo o el auto.</b><br>Vos ponés la música. La app pone el resto.</p>
+
+<p align="center">Gratis, para Windows. <a href="#cómo-conseguirla">El instalador todavía no está listo.</a></p>
+
+## 1. Elegí una carpeta
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/1-choose-dark.svg"><img src="docs/readme/1-choose-light.svg" width="100%" alt="Las canciones salen de una carpeta llamada Mercado de noche. Cada una se vuelve un anillo en un disco en blanco."></picture>
+
+Una carpeta se convierte en un CD. Handburned lee los nombres, el orden y la duración de las canciones, y dibuja cada una como un anillo en el disco. Nunca cambia tus archivos.
+
+## 2. Dale una mirada
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/2-check-dark.svg"><img src="docs/readme/2-check-light.svg" width="100%" alt="Las canciones están en una lista junto al disco. Se corrige el nombre del disco, y una canción cambia de lugar en la lista y en el disco. Van 50 de 80 minutos."></picture>
+
+Corregí un nombre, arrastrá una canción a otro lugar o dejala fuera. Si la música no cabe, la app te dice por cuántos minutos.
+
+## 3. Presioná Grabar
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/3-burn-dark.svg"><img src="docs/readme/3-burn-light.svg" width="100%" alt="El disco se graba desde el centro hacia afuera. Siete canciones ya están en azul. La octava, Dos monedas, tiene encima el láser naranja. Faltan cuatro."></picture>
+
+El naranja es el láser trabajando ahora. El azul es la música ya grabada. La app elige la velocidad. Al final comprueba dónde empieza cada canción y abre la bandeja.
+
+Este dibujo se graba en un minuto, más o menos lo que lleva leer el resto de la página. Un disco de verdad lleva varios.
+
+## Mientras se graba
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/4-still-burning-dark.svg"><img src="docs/readme/4-still-burning-light.svg" width="100%" alt="La misma grabación como una fila de doce canciones, en azul hasta la que se está grabando en naranja."></picture>
+
+### Qué funciona hoy
+
+<img src="docs/readme/window-es.webp" width="100%" alt="La ventana de Handburned. A la izquierda, un disco con un anillo por canción y las palabras: Cabe, 12 canciones, 50 de 80 minutos. A la derecha, la lista de canciones con su duración y el botón Grabar.">
+
+- Abre FLAC, WAV, AIFF, ALAC, M4A, MP3, AAC, Ogg, Opus y WMA.
+- Los archivos que ya tienen calidad de CD se copian muestra por muestra. Los demás se convierten una sola vez, con el mismo volumen.
+- Los nombres también van al disco, para los reproductores que los muestran, si tu grabadora puede escribirlos.
+- Funciona en español y en inglés, y respeta el tamaño del texto, el contraste y las animaciones que elegiste en Windows.
+
+### Qué no funciona todavía
+
+- La grabación es nueva. Ya grabó su primer disco de verdad sin errores, en una sola grabadora. La tuya puede comportarse distinto.
+- No hay instalador.
+- No graba CD regrabables, DVD ni discos de archivos.
+- Es solo para Windows.
+
+### Cómo conseguirla
+
+Todavía no hay nada para descargar. El instalador aparecerá en esta página. Necesitarás una grabadora de CD y un CD-R en blanco.
+
+El instalador no tendrá firma, así que Windows te avisará que no conoce la app. Para seguir, elegí **Más información** y después **Ejecutar de todas formas**. Si preferís ver antes el código, está todo aquí, y [podés abrirla desde el código](docs/building.md) (en inglés).
+
+<sub>Handburned es software libre bajo la [GPL, versión 3 o posterior](LICENSE). Se apoya en [otros programas libres](docs/licences.md). El disco de las imágenes es inventado.</sub>
+
+## Tu disco está listo
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/5-finished-dark.svg"><img src="docs/readme/5-finished-light.svg" width="100%" alt="El disco terminado se da vuelta. Su nombre, mercado de noche, está escrito a mano con marcador."></picture>
+
+<p align="center"><b>El láser escribió la música. El nombre lo escribís vos.</b></p>

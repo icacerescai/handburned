@@ -1,0 +1,61 @@
+<p align="center"><img src="docs/readme/flag-gb.svg" height="13" alt=""> <b>English</b> &nbsp;·&nbsp; <a href="README.es.md"><img src="docs/readme/flag-py.svg" height="13" alt=""> Español</a></p>
+
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/0-handburned-dark.svg"><img src="docs/readme/0-handburned-light.svg" width="100%" alt="Handburned"></picture></h1>
+
+<p align="center"><b>Choose a folder of music, press Burn, and get a CD for the stereo or the car.</b><br>You bring the music. The app supplies the rest.</p>
+
+<p align="center">Free, for Windows. <a href="#how-to-get-it">The installer is not ready yet.</a></p>
+
+## 1. Choose a folder
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/1-choose-dark.svg"><img src="docs/readme/1-choose-light.svg" width="100%" alt="Songs leave a folder called Mercado de noche. Each one becomes a ring on a blank disc."></picture>
+
+One folder becomes one CD. Handburned reads the names, the order and the length of the songs, and draws each one as a ring on the disc. It never changes your files.
+
+## 2. Look it over
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/2-check-dark.svg"><img src="docs/readme/2-check-light.svg" width="100%" alt="The songs are listed beside the disc. The name of the record is corrected, and one song moves to another place in the list and on the disc. 50 of 80 minutes are used."></picture>
+
+Correct a name, drag a song to another place or leave it out. If the music does not fit, the app tells you by how many minutes.
+
+## 3. Press Burn
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/3-burn-dark.svg"><img src="docs/readme/3-burn-light.svg" width="100%" alt="The disc burns from the centre out. Seven songs are already blue. The eighth, Dos monedas, has the orange laser on it. Four are still to come."></picture>
+
+Orange is the laser working now. Blue is music already burned. The app chooses the speed. At the end it checks where each song begins and opens the tray.
+
+This drawing burns in one minute, about as long as it takes to read the rest of the page. A real disc takes several.
+
+## While it burns
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/4-still-burning-dark.svg"><img src="docs/readme/4-still-burning-light.svg" width="100%" alt="The same burn as a row of twelve songs, blue up to the one being burned in orange."></picture>
+
+### What works today
+
+<img src="docs/readme/window-en.webp" width="100%" alt="The window of Handburned. On the left, a disc with a ring for each song and the words: Fits, 12 songs, 50 of 80 minutes. On the right, the list of songs with their lengths and a Burn button.">
+
+- It opens FLAC, WAV, AIFF, ALAC, M4A, MP3, AAC, Ogg, Opus and WMA.
+- Files already in CD quality are copied sample by sample. The others are converted once, at the same loudness.
+- The names go on the disc too, for players that show them, if your burner can write them.
+- It works in English and Spanish, and follows the text size, contrast and animation settings of Windows.
+
+### What does not work yet
+
+- Burning is new. It has burned its first real disc without errors, on one burner. Yours may behave differently.
+- There is no installer.
+- It does not burn rewritable CDs, DVDs or discs of files.
+- It is for Windows only.
+
+### How to get it
+
+There is nothing to download yet. The installer will appear on this page. You will need a CD burner and a blank CD-R.
+
+The installer will be unsigned, so Windows will warn you that it does not know the app. Choose **More info** and then **Run anyway** to continue. If you prefer to see the code first, all of it is here, and [you can run it from the source](docs/building.md).
+
+<sub>Handburned is free software under the [GPL, version 3 or later](LICENSE). It relies on [other free programs](docs/licences.md). The record in the pictures is invented.</sub>
+
+## Your disc is ready
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/5-finished-dark.svg"><img src="docs/readme/5-finished-light.svg" width="100%" alt="The finished disc turns over. Its name, mercado de noche, is written on it by hand with a marker."></picture>
+
+<p align="center"><b>The laser wrote the music. You write the name.</b></p>

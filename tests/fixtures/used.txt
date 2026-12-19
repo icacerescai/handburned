@@ -1,0 +1,17 @@
+E:: ASUS SDRW-08U7M-U	Rev: A114
+CD-TEXT writing is supported.
+Using driver: Generic SCSI-3/MMC (raw writing) - Version 2.0 (options 0x0000)
+
+That data below may not reflect the real status of the inserted medium
+if a simulation run was performed before. Reload the medium in this case.
+
+CD-RW                : no
+Total Capacity       : n/a
+CD-R medium          : Ritek Co.
+                       Short Strategy Type, e.g. Phthalocyanine
+Recording Speed      : n/a
+CD-R empty           : no
+Toc Type             : CD-DA or CD-ROM
+Sessions             : 1
+Last Track           : 10
+Appendable           : no

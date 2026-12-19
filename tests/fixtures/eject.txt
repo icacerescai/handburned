@@ -1,0 +1,5 @@
+E:: ASUS SDRW-08U7M-U	Rev: A114
+CD-TEXT writing is supported.
+Using driver: Generic SCSI-3/MMC (raw writing) - Version 2.0 (options 0x0000)
+
+Trying to unlock drive...
