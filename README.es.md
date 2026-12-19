@@ -41,7 +41,7 @@ Este dibujo se graba en un minuto, más o menos lo que lleva leer el resto de la
 
 ### Qué no funciona todavía
 
-- La grabación es nueva. Ya grabó su primer disco de verdad sin errores, en una sola grabadora. La tuya puede comportarse distinto.
+- La grabación es nueva. Ya grabó dos discos de verdad, uno de ellos con 99 canciones. Al releerlos, cada muestra era [la que se había enviado](docs/exact.md) (en inglés). Los dos se grabaron en la misma grabadora, así que la tuya puede comportarse distinto.
 - No hay instalador.
 - No graba CD regrabables, DVD ni discos de archivos.
 - Es solo para Windows.

@@ -41,7 +41,7 @@ This drawing burns in one minute, about as long as it takes to read the rest of 
 
 ### What does not work yet
 
-- Burning is new. It has burned its first real disc without errors, on one burner. Yours may behave differently.
+- Burning is new. It has burned two real discs, one of them with 99 songs. Read back, every sample on both was [the one that was sent](docs/exact.md). Both were burned on the same burner, so yours may behave differently.
 - There is no installer.
 - It does not burn rewritable CDs, DVDs or discs of files.
 - It is for Windows only.
