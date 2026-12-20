@@ -51,6 +51,8 @@ This drawing burns in one minute, about as long as it takes to read the rest of 
 
 The installer is not signed yet. Edge may stop the download first, because few people have it yet: open the **…** next to the file, choose **Keep**, then the arrow beside **Delete** and **Keep anyway**. Windows may also warn you that it does not know the app: choose **More info** and then **Run anyway** to continue. If Smart App Control is on, Windows blocks it without that button, and Handburned cannot be installed on that PC for now. If you prefer to see the code first, all of it is here, and [you can run it from the source](docs/building.md).
 
+If you like it and want to help, [you can](https://github.com/sponsors/icacerescai). If not, enjoy your CD just the same.
+
 <sub>Handburned is free software under the [GPL, version 3 or later](LICENSE). It relies on [other free programs](docs/licences.md). The record in the pictures is invented.</sub>
 
 ## Your disc is ready

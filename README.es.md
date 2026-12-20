@@ -51,6 +51,8 @@ Este dibujo se graba en un minuto, más o menos lo que lleva leer el resto de la
 
 El instalador todavía no tiene firma. Puede que Edge frene antes la descarga, porque todavía la tiene poca gente: abrí los **…** junto al archivo, elegí conservarlo (**Keep**) y después, en la flecha al lado de Eliminar (**Delete**), conservarlo igual (**Keep anyway**). También puede que Windows te avise que no conoce la app: elegí **Más información** y después **Ejecutar de todas formas**. Si está activado el Control inteligente de aplicaciones, Windows lo bloquea sin darte ese botón, y por ahora Handburned no se puede instalar en esa PC. Si preferís ver antes el código, está todo aquí, y [podés abrirla desde el código](docs/building.md) (en inglés).
 
+Si te gusta y querés ayudar, [podés](https://github.com/sponsors/icacerescai). Si no, disfrutá tu CD igual.
+
 <sub>Handburned es software libre bajo la [GPL, versión 3 o posterior](LICENSE). Se apoya en [otros programas libres](docs/licences.md). El disco de las imágenes es inventado.</sub>
 
 ## Tu disco está listo
