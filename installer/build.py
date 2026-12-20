@@ -10,7 +10,6 @@ import fnmatch
 import hashlib
 import importlib.util
 import io
-import platform
 import re
 import shutil
 import subprocess
@@ -48,8 +47,8 @@ NOT_QT = (
     *("opengl32sw.dll", "Qt6Network.dll", "Qt6Qml*.dll", "Qt6Quick*.dll", "Qt6Pdf.dll"),
     *("plugins/tls", "plugins/networkinformation", "plugins/generic", "translations"),
     *("plugins/platforminputcontexts", "plugins/platforms/qdirect2d.dll"),
-    *("../libcrypto-3-x64.dll", "../libssl-3-x64.dll"),  # Qt's own copy; Python has another
 )
+OPENSSL = ("libcrypto-3-x64.dll", "libssl-3-x64.dll")
 
 
 def sha256(path: Path) -> str:
@@ -100,6 +99,8 @@ def freeze() -> None:
     qt = APP / "_internal" / "PySide6"
     for path in [found for pattern in NOT_QT for found in qt.glob(pattern)]:
         shutil.rmtree(path) if path.is_dir() else path.unlink()
+    for name in OPENSSL:  # Qt asks for the same names, and any program of this PC can have them
+        shutil.copyfile(Path(sys.base_prefix, "DLLs", name), APP / "_internal" / name)
     nothing_missing(WORK / "pyinstaller" / NAME / f"warn-{NAME}.txt")
 
 
@@ -184,12 +185,16 @@ def symbols() -> Path:
     return made
 
 
-def pack(version: str = VERSION, out: Path = OUT, compression: str = "lzma2/max") -> Path:
-    """One .exe from the folder. The check makes an older and quicker one with it."""
+def pack(
+    version: str = VERSION, out: Path = OUT, compression: str = "lzma2/max", identity: str = ""
+) -> Path:
+    """One .exe from the folder. The check makes an older and quicker one with it, and one that
+    Windows takes for another program."""
     made = out / f"{NAME}-{version}-setup.exe"
     values = {"Name": NAME, "Version": version, "Source": APP, "Compression": compression}
     values |= {"Icon": ROOT / "src" / "cdapp" / "assets" / ICON, "Symbols": symbols()}
     values["Largest"] = SIDES[-1]
+    values |= {"Identity": identity} if identity else {}
     defined = [f"/D{key}={value}" for key, value in values.items()]
     script = HERE / "installer.iss"
     subprocess.run([compiler(), "/Qp", *defined, f"/O{out}", f"/F{made.stem}", script], check=True)
@@ -252,8 +257,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--quick", action="store_true", help="a larger .exe in less time, to try")
     quick = parser.parse_args().quick
-    if platform.python_version() != PARTS["python"]:
-        raise SystemExit(f"parts.toml asks for Python {PARTS['python']}, for the one that goes in")
+    python = PARTS["python"]
+    if sha256(Path(sys.base_prefix, "python313.dll")) != python["library"]:
+        raise SystemExit(f"parts.toml asks for the Python {python['version']} that uv installs")
     WORK.mkdir(parents=True, exist_ok=True)
     freeze()
     add_tools()

@@ -54,6 +54,7 @@ class Problem(Enum):
     SONG = "song"
     SHORT_SONG = "short_song"
     NO_ROOM = "no_room"
+    DISK_FULL = "disk_full"
     PREPARE = "prepare"
     REFUSED = "refused"
     REHEARSAL = "rehearsal"

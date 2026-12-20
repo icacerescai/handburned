@@ -62,7 +62,7 @@ def compare(chosen: argparse.Namespace, work: Path) -> dict:
     quiet = lambda told: None  # noqa: E731
     try:
         master = audio.prepare(songs, ffmpeg, Runner(work), quiet, quiet, names=False)
-    except (audio.BadSong, ProgramFailed) as error:
+    except (audio.BadSong, audio.DiskFull, ProgramFailed) as error:
         raise Stopped(f"The songs cannot be prepared. {error}") from error
     if (starts, end) != (master.starts, master.frames):
         raise Stopped(

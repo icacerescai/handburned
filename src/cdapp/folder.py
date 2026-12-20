@@ -2,7 +2,6 @@
 
 import json
 import re
-import subprocess
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from enum import Enum
@@ -10,12 +9,10 @@ from pathlib import Path
 
 from . import names
 from .disc import MAX_TRACKS, Disc, Source, Track
-from .programs import HIDDEN, find
+from .programs import ProgramFailed, ask, find, reading
 
 AUDIO = {".flac", ".wav", ".aiff", ".aif", ".alac", ".m4a", ".mp3", ".aac", ".ogg", ".opus", ".wma"}
 STREAM = "codec_name,sample_rate,channels,bits_per_sample,bits_per_raw_sample"
-PICTURES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
-COVER = re.compile(r"\b(cover|folder|front|portada|caratula|carátula)\b", re.I)
 AT_ONCE = 4  # songs read at the same time
 ONLINE_ONLY = 0x1000 | 0x40000 | 0x400000  # offline, recall on open, recall on data access
 
@@ -70,26 +67,22 @@ def in_order(found: list[tuple[Path, dict]]) -> list[tuple[Path, dict]]:
 
 
 def _probe(path: Path, reader: str) -> tuple[float, dict, Source]:
-    result = subprocess.run(
-        [reader, "-v", "warning", "-select_streams", "a:0", "-of", "json"]
-        + ["-show_entries", f"format=duration:format_tags:stream={STREAM}:stream_tags", str(path)],
-        capture_output=True,
-        stdin=subprocess.DEVNULL,
-        creationflags=HIDDEN,
-    )
+    command = [reader, "-v", "warning", "-select_streams", "a:0", "-of", "json", "-show_entries"]
+    command += [f"format=duration:format_tags:stream={STREAM}:stream_tags", *reading(path)]
     try:
-        data = json.loads(result.stdout)
+        said, warned = ask(command)
+        data = json.loads(said)
         stream = data["streams"][0]
         tags = {**data["format"].get("tags", {}), **stream.get("tags", {})}
-        if b"Estimating duration" in result.stderr or "duration" not in data["format"]:
+        if b"Estimating duration" in warned or "duration" not in data["format"]:
             seconds = _measure(path, reader)
         else:
             seconds = float(data["format"]["duration"])
         bits = int(stream.get("bits_per_raw_sample") or stream.get("bits_per_sample") or 0)
         rate, channels = int(stream["sample_rate"]), int(stream["channels"])
-        streamed = b"Ignoring maximum wav data size" in result.stderr
+        streamed = b"Ignoring maximum wav data size" in warned
         source = Source(stream["codec_name"], rate, channels, bits, streamed)
-    except (ValueError, KeyError, IndexError) as error:
+    except (ProgramFailed, ValueError, KeyError, IndexError) as error:
         raise FolderError(Trouble.UNREADABLE, path.name) from error
     tags = {key.lower(): str(value).strip() for key, value in tags.items()}
     if any("\ufffd" in value for value in tags.values()):
@@ -114,11 +107,9 @@ def _oldest_tags(path: Path) -> dict:
 def _measure(path: Path, reader: str) -> float:
     """Add up all the pieces of a song that does not say how long it is."""
     command = [reader, "-v", "error", "-select_streams", "a:0", "-of", "csv=p=0"]
-    command += ["-show_entries", "packet=duration_time", str(path)]
-    result = subprocess.run(
-        command, capture_output=True, stdin=subprocess.DEVNULL, creationflags=HIDDEN
-    )
-    return sum(map(float, re.findall(rb"^[\d.]+", result.stdout, re.M)))
+    command += ["-show_entries", "packet=duration_time", *reading(path)]
+    said, _ = ask(command)
+    return sum(map(float, re.findall(rb"^[\d.]+", said, re.M)))
 
 
 def read_folder(folder: Path) -> Disc:
@@ -170,26 +161,7 @@ def read_folder(folder: Path) -> Disc:
         album or title,
         album_artist or artist,
         tracks,
-        _cover(entries, found[0][0]),
     )
-
-
-def _cover(entries: list[Path], song: Path) -> bytes | None:
-    """A picture in the folder that says it is the cover, or the one inside the first song."""
-    pictures = [p for p in entries if p.suffix.lower() in PICTURES and p.is_file() and _here(p)]
-    for path in sorted(pictures, key=lambda p: natural(p.name)):
-        if COVER.search(path.stem):
-            return path.read_bytes()
-    ffmpeg = find("ffmpeg")
-    if ffmpeg:
-        command = [ffmpeg, "-v", "error", "-nostdin", "-i", str(song), "-map", "0:v:0"]
-        command += ["-frames:v", "1", "-c", "copy", "-f", "image2pipe", "-"]
-        inside = subprocess.run(
-            command, capture_output=True, stdin=subprocess.DEVNULL, creationflags=HIDDEN
-        )
-        if inside.returncode == 0 and inside.stdout:
-            return inside.stdout
-    return pictures[0].read_bytes() if len(pictures) == 1 else None
 
 
 def _here(path: Path) -> bool:

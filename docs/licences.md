@@ -12,7 +12,7 @@ pinned is in `uv.lock`, `installer/parts.toml` and `installer/ffmpeg-parts.txt`.
 | The four libraries beside it, from MSYS2 | LGPL-3.0 or later with the Cygwin exception; GPL-3.0 or later with the GCC exception, twice; LGPL-2.1 or later | Yes |
 | ffmpeg 9.1, the `lgpl-shared` build of BtbN, with about 100 libraries | LGPL-3.0 or later. Most of the libraries are BSD, MIT or Apache-2.0, and some LGPL or MPL | Yes |
 | Qt and PySide6 | LGPL-3.0, or GPL | Yes |
-| Python, with OpenSSL | PSF, and Apache-2.0 | Yes |
+| Python, in the build that `uv` installs, with OpenSSL and a few small libraries | PSF, Apache-2.0, and others like MIT and BSD, in `licences\python` | Yes |
 | pykakasi | GPL-3.0-or-later | Yes |
 | anyascii, jaconv, deprecated, wrapt | ISC, MIT, MIT and BSD-2-Clause | Yes |
 | Archivo, the typeface | SIL Open Font License 1.1 | Yes |
@@ -33,7 +33,7 @@ exactly these versions:
 | Handburned | This repository, at the commit of the installer |
 | cdrdao | `cdrdao-1.2.6.tar.bz2` of its project |
 | `msys-2.0.dll`, the two of GCC and `msys-iconv-2.dll` | The source packages of MSYS2: `msys2-runtime-3.6.5-1`, `gcc-15.2.0-1` and `libiconv-1.18-1` |
-| ffmpeg | ffmpeg at `b19b76de55`, the scripts that built it at `c749f2e`, and the libraries inside it, each at its revision |
+| ffmpeg | ffmpeg at `7b14643730`, the scripts that built it at `0b392d4`, and the libraries inside it, each at its revision |
 | Qt, PySide6 and pykakasi | The source archives of those versions |
 
 `installer/sources.py` gathers them in `dist/sources`, and the build packs them in

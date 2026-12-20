@@ -65,18 +65,18 @@ def table(head: tuple[str, ...], rows: list[tuple[str, ...]]) -> str:
 
 
 def add_licences(app: Path, root: Path, name: str, version: str, parts: dict, sha256) -> None:
-    here, target = root / "installer", app / "licences"
+    here, target, python = root / "installer", app / "licences", parts["python"]
     shutil.copytree(here / "licences", target)
     inside = app / "_internal"
     shutil.copyfile(root / "LICENSE", target / f"{name}, GPL-3.0.txt")
-    shutil.copyfile(Path(sys.base_prefix, "LICENSE.txt"), target / "Python and OpenSSL.txt")
+    shutil.copyfile(Path(sys.base_prefix, "LICENSE.txt"), target / "Python.txt")
     shutil.copyfile(inside / "cdapp" / "assets" / "Archivo-OFL.txt", target / "Archivo, OFL.txt")
 
     rows = [
-        ("Python", parts["python"], "PSF-2.0", "python.org", sha256(inside / "python313.dll")),
+        ("Python", python["version"], "PSF-2.0", python["url"], python["sha256"]),
         (
             *("OpenSSL", ssl.OPENSSL_VERSION.split()[1], "Apache-2.0", "with Python"),
-            sha256(inside / "libcrypto-3.dll"),
+            sha256(inside / "libcrypto-3-x64.dll"),
         ),
         (
             *("Microsoft Visual C++ runtime", "14", "Microsoft's, which allows it"),

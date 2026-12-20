@@ -4,6 +4,7 @@ Their output goes to a file, never to a pipe. If this program stopped in the mid
 cdrdao would not notice and would finish the disc.
 """
 
+import ctypes
 import os
 import shutil
 import subprocess
@@ -11,9 +12,21 @@ import sys
 import threading
 import time
 from collections.abc import Callable
+from contextlib import suppress
 from pathlib import Path
+from typing import IO
 
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+LOOK = 0.05  # seconds between looks at a program
+PATIENCE = 60.0  # seconds without reading or writing anything; a slow disc still moves
+LONGEST = 16 << 20  # bytes of an answer; some songs carry a picture written as text
+
+# What a song can be, whatever its file is called. Each of these holds its own sound. A playlist,
+# which sends the reader to other files, is none of them.
+SONGS = (
+    "aac,ac3,aiff,amr,ape,asf,au,avi,caf,dsf,dts,dtshd,eac3,flac,flv,iff,loas,matroska,mlp,mov,mp3,"
+    "mpc,mpc8,mpeg,mpegts,ogg,oma,rm,shn,tak,truehd,tta,voc,w64,wav,wv,xwma"
+)
 
 
 def find(name: str) -> str | None:
@@ -28,6 +41,11 @@ def find(name: str) -> str | None:
     return shutil.which(name)
 
 
+def reading(file: Path | str, formats: str = SONGS) -> list[str]:
+    """How ffmpeg and ffprobe are given every file: only from this PC, and only as a song."""
+    return ["-protocol_whitelist", "file", "-format_whitelist", formats, "-i", str(file)]
+
+
 class Cancelled(Exception):
     pass
 
@@ -36,6 +54,68 @@ class ProgramFailed(Exception):
     def __init__(self, output: str):
         super().__init__(output[-2000:])
         self.output = output
+
+
+class _Stillness:
+    """How long a program has not read or written a single byte.
+
+    It counts looks and not hours, so a PC that slept does not take its programs for stuck ones.
+    """
+
+    def __init__(self, process: subprocess.Popen):
+        self.process, self.moved, self.looks = process, (0, 0), 0
+
+    def check(self) -> None:
+        counts = (ctypes.c_uint64 * 6)()  # IO_COUNTERS begins with how many reads and writes
+        handle = ctypes.c_void_p(int(self.process._handle))  # type: ignore[attr-defined]
+        ctypes.windll.kernel32.GetProcessIoCounters(handle, counts)
+        moved = (counts[0], counts[1])
+        self.looks = self.looks + 1 if moved == self.moved else 0
+        self.moved = moved
+        if self.looks * LOOK > PATIENCE:
+            raise ProgramFailed(f"(stopped: it did nothing for {PATIENCE:.0f} seconds)")
+
+
+def ask(command: list[str]) -> tuple[bytes, bytes]:
+    """What a program that only reads says, and what it warns of.
+
+    It fails if the program gets stuck or says more than anybody needs.
+    """
+    process = subprocess.Popen(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        stdin=subprocess.DEVNULL,
+        creationflags=HIDDEN,
+    )
+    said, warned = bytearray(), bytearray()
+
+    def keep(pipe: IO[bytes], kept: bytearray) -> None:
+        while len(kept) <= LONGEST and (more := os.read(pipe.fileno(), 1 << 16)):
+            kept += more
+
+    def short_enough() -> None:
+        if max(len(said), len(warned)) > LONGEST:
+            raise ProgramFailed("(stopped: its answer has no end)")
+
+    pairs = ((process.stdout, said), (process.stderr, warned))
+    listeners = [threading.Thread(target=keep, args=pair, daemon=True) for pair in pairs]
+    for listener in listeners:
+        listener.start()
+    stillness = _Stillness(process)
+    try:
+        while process.poll() is None:
+            short_enough()
+            stillness.check()
+            with suppress(subprocess.TimeoutExpired):
+                process.wait(LOOK)
+    finally:
+        process.kill()
+        process.wait()
+    for listener in listeners:
+        listener.join()
+    short_enough()
+    return bytes(said), bytes(warned)
 
 
 class Runner:
@@ -51,9 +131,14 @@ class Runner:
         timeout: float | None = None,
         on_line: Callable[[str], None] | None = None,
         must_finish: bool = False,
+        must_move: bool = False,
+        watch: Callable[[], None] | None = None,
         record: Path | None = None,
     ) -> str:
         """Run to the end and return what it printed. `must_finish` ignores a cancellation.
+
+        `must_move` stops a program that neither reads nor writes for too long. `watch` is called
+        all the time while it runs, and what it raises stops the program too.
 
         With `record`, the program prints at the end of that file. Nobody else may write in it
         until the program is done.
@@ -78,6 +163,7 @@ class Runner:
                 creationflags=HIDDEN,
             )
         lines, limit = _Lines(log, start, on_line), time.monotonic() + (timeout or float("inf"))
+        stillness = _Stillness(process)
         try:
             while process.poll() is None:
                 lines.read()
@@ -85,7 +171,11 @@ class Runner:
                     raise Cancelled
                 if time.monotonic() > limit:
                     raise ProgramFailed(_text(log, start) + "\n(no answer in time)")
-                time.sleep(0.05)
+                if must_move:
+                    stillness.check()
+                if watch:
+                    watch()
+                time.sleep(LOOK)
         finally:
             # Whatever went wrong here, a disc that is being written is never abandoned.
             if not must_finish or timeout:

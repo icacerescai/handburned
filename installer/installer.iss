@@ -1,7 +1,12 @@
 ﻿; The installer. build.py runs it and gives it Name, Version, Source, Icon, Symbols and Compression.
 
+; Windows knows the program by this, and it never changes. Only check.py gives another one.
+#ifndef Identity
+  #define Identity "7C0B2C4E-5C0B-4B86-9B57-5D0F6E1B7A31"
+#endif
+
 [Setup]
-AppId={{7C0B2C4E-5C0B-4B86-9B57-5D0F6E1B7A31}
+AppId={{{#Identity}}
 AppName={#Name}
 AppVersion={#Version}
 AppVerName={#Name} {#Version}

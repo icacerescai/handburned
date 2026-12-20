@@ -1,10 +1,10 @@
 # What is inside the ffmpeg of parts.toml: name, repository and revision of each library.
 # Read from the scripts that built it, for win64 lgpl-shared 9.1, in
-# https://github.com/BtbN/FFmpeg-Builds at c749f2e6531ef8ff4b83c5babe7af739d5243aa6.
+# https://github.com/BtbN/FFmpeg-Builds at 0b392d468c422feddf541738819e53fcc5a857c4.
 # The last two come from the DEPS file of shaderc. fftw3 is left out: only rubberband uses it, and
 # neither is in this variant. A folder at the end means that only that folder was used.
-ffmpeg https://github.com/FFmpeg/FFmpeg.git b19b76de5528db185d0887a931957afbb16d3194
-build-scripts https://github.com/BtbN/FFmpeg-Builds.git c749f2e6531ef8ff4b83c5babe7af739d5243aa6
+ffmpeg https://github.com/FFmpeg/FFmpeg.git 7b146437302f8fa39c94e26a088cc1b9ca0483fc
+build-scripts https://github.com/BtbN/FFmpeg-Builds.git 0b392d468c422feddf541738819e53fcc5a857c4
 mingw-std-threads https://github.com/meganz/mingw-std-threads.git c931bac289dd431f1dd30fc4a5d1a7be36668073
 mingw-w64 https://git.code.sf.net/p/mingw-w64/mingw-w64.git 41eb042358a52011b35350392130dcdc94a8ead8
 libiconv https://git.savannah.gnu.org/git/libiconv.git baaba39736e3b498e1597bf0e5e899b1f753fb01
@@ -47,7 +47,7 @@ nv-codec-headers https://github.com/FFmpeg/nv-codec-headers.git f2053071ea931372
 nv-codec-headers-2 https://github.com/FFmpeg/nv-codec-headers.git ced4f8eba3ba5dd431932cba17928f0dffdaeb2b
 nv-codec-headers-3 https://github.com/FFmpeg/nv-codec-headers.git 833faee5f7b8d3f56444347c587f4aed11ee213f
 game-music-emu https://github.com/libgme/game-music-emu.git 8238afd9503a59ffcec0e2685584d5ce819ad7c6
-kvazaar https://github.com/ultravideo/kvazaar.git ec7562da7f5971f9fa3f984db358371e74bf3c7d
+kvazaar https://github.com/ultravideo/kvazaar.git 96aa3ed05a9a86b422d307b8618c91d12919bc73
 LCEVCdec https://github.com/v-novaltd/LCEVCdec.git e295d8438ba554bc541fb269baa9cbd567b626a8
 aribb24 https://github.com/nkoriyama/aribb24.git 5e9be272f96e00f15a2f3c5f8ba7e124862aec38
 libaribcaption https://github.com/xqq/libaribcaption.git d59c9d6403645dd7e8098b02b887a6723b15259b

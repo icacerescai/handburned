@@ -16,17 +16,24 @@ from pathlib import Path
 
 from . import cdtext
 from .disc import Disc, Track
-from .programs import ProgramFailed, Runner
+from .programs import ProgramFailed, Runner, reading
 
 FRAME = 588  # samples in one CD frame, and there are 75 frames in a second
 TO_CD_RATE = "aresample=resampler=soxr:precision=28:osr=44100:osf=flt"
 HOLD_PEAKS = "alimiter=limit=0.9997:attack=5:release=50:level=disabled:latency=enabled"
 TO_16_BITS = "aresample=osf=s16:dither_method=triangular_hp"
+SPARE = 100 << 20  # bytes of the disk that stay free, whatever a song turns out to be
 
 
 class BadSong(Exception):
     def __init__(self, track: Track, reason: str):
         super().__init__(f"{track.path.name}: {reason}")
+        self.track = track
+
+
+class DiskFull(Exception):
+    def __init__(self, track: Track):
+        super().__init__(f"{track.path.name}: no space left on this PC to prepare it")
         self.track = track
 
 
@@ -73,10 +80,10 @@ def prepare(
                     master.writeframesraw(chunk)
             part.unlink()
 
-        for (exact, rate), group in itertools.groupby(
+        for (exact, rate), found in itertools.groupby(
             enumerate(disc.chosen, 1), key=lambda each: (each[1].source.exact, each[1].source.rate)
         ):
-            whole = work / "group.f32"
+            whole, group = work / "group.f32", list(found)
             for number, track in group:
                 on_song(number)
                 part = _decode(track, ffmpeg, runner, on_line)
@@ -89,7 +96,7 @@ def prepare(
                     shutil.copyfileobj(samples, output, 1 << 20)
                 part.unlink()
             if not exact:
-                add(_convert(whole, rate, ffmpeg, runner, on_line))
+                add(_convert(whole, rate, group[-1][1], ffmpeg, runner, on_line))
         padding = -total % FRAME
         master.writeframesraw(bytes(padding * 4))
     starts = [int(at * 75) for at in itertools.accumulate(lengths[:-1], initial=Fraction())]
@@ -105,17 +112,30 @@ def _decode(track: Track, ffmpeg: str, runner: Runner, on_line) -> Path:
     strict = ["-xerror", "-err_detect", "explode"] if careful else []
     shape = {1: ["-af", "pan=stereo|c0=c0|c1=c0"], 2: []}.get(source.channels, ["-ac", "2"])
     form = "s16le" if source.exact else "f32le"
-    command = [ffmpeg, "-v", "error", "-nostdin", "-y", *strict, "-i", str(track.path.resolve())]
+    command = [ffmpeg, "-v", "error", "-nostdin", "-y", *strict, *reading(track.path.resolve())]
     command += ["-map", "0:a:0", *shape, "-c:a", f"pcm_{form}", "-f", form, str(part)]
 
     def nameless(text: str) -> str:  # folders are nobody's business
         return text.replace(str(track.path.resolve()), track.path.name)
 
+    second = (4 if source.exact else 8) * source.rate  # in bytes
+    # A song says its length within a moment. One that goes on and on would fill the disk.
+    most = (track.seconds * 1.05 + 5) * second
+
+    def watch() -> None:
+        size = part.stat().st_size if part.exists() else 0
+        if size > most:
+            raise BadSong(track, f"it holds more than the {track.seconds:.1f} seconds it says")
+        _room(runner, track, size)  # which is copied next
+
     try:
-        runner.run(command, on_line=lambda text: on_line(nameless(text)))
+        runner.run(
+            command, on_line=lambda text: on_line(nameless(text)), must_move=True, watch=watch
+        )
+        watch()  # a quick one ends between two looks
     except ProgramFailed as error:
         raise BadSong(track, nameless(error.output).strip()[-300:]) from error
-    seconds = part.stat().st_size / (4 if source.exact else 8) / source.rate
+    seconds = part.stat().st_size / second
     # A lossy song may lose a moment at each end, but not its last notes.
     allowed = 0.05 if source.lossless else 0.25 + track.seconds * 0.01
     if seconds < track.seconds - allowed:
@@ -123,15 +143,23 @@ def _decode(track: Track, ffmpeg: str, runner: Runner, on_line) -> Path:
     return part
 
 
-def _convert(whole: Path, rate: int, ffmpeg: str, runner: Runner, on_line) -> Path:
-    """One resampling if the rate is not a CD's, then one reduction to 16 bits with dither."""
+def _room(runner: Runner, track: Track, wanted: int = 0) -> None:
+    if shutil.disk_usage(runner.work).free < SPARE + wanted:
+        raise DiskFull(track)
+
+
+def _convert(whole: Path, rate: int, last: Track, ffmpeg: str, runner: Runner, on_line) -> Path:
+    """One resampling if the rate is not a CD's, then one reduction to 16 bits with dither.
+
+    It does all the songs up to `last` together, so that is the one on the screen.
+    """
     even, part = runner.work / "even.f32", runner.work / "group.s16"
 
     def apply(filters: list[str], source: Path, source_rate: int, form: str, target: Path) -> str:
         command = [ffmpeg, "-hide_banner", "-nostats", "-nostdin", "-y"]
-        command += ["-f", "f32le", "-ar", str(source_rate), "-ac", "2", "-i", str(source)]
+        command += ["-f", "f32le", "-ar", str(source_rate), "-ac", "2", *reading(source, "f32le")]
         command += ["-af", ",".join(filters), "-c:a", f"pcm_{form}", "-f", form, str(target)]
-        return runner.run(command)
+        return runner.run(command, must_move=True, watch=lambda: _room(runner, last))
 
     resample = [] if rate == 44100 else [TO_CD_RATE]
     measure = "astats=measure_perchannel=none:measure_overall=Peak_level"

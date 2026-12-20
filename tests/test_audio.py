@@ -239,6 +239,48 @@ def test_an_mp3_without_its_end_is_not_burned(tmp_path, share):
         burned(read_folder(music), tmp_path / "cut")
 
 
+def announce(song, seconds):
+    """Change the length that a FLAC says it has. The music stays."""
+    data = bytearray(song.read_bytes())
+    data[18:26] = (int.from_bytes(data[18:26]) >> 36 << 36 | seconds * 44100).to_bytes(8)
+    song.write_bytes(data)
+
+
+def test_a_song_far_longer_than_it_says_is_stopped(tmp_path):
+    music = tmp_path / "music"
+    music.mkdir()
+    quiet = "anullsrc=r=44100:cl=stereo"
+    ffmpeg("-f", "lavfi", "-i", quiet, "-t", 600, "-c:a", "flac", music / "1.flac")
+    announce(music / "1.flac", 5)
+    disc = read_folder(music)
+    assert disc.seconds == 5
+    with pytest.raises(audio.BadSong) as error:
+        burned(disc, tmp_path / "work")
+    assert "1.flac" in str(error.value)
+
+
+def test_a_song_a_little_longer_than_it_says_is_whole(tmp_path):
+    music = tmp_path / "music"
+    music.mkdir()
+    samples = tone(7)
+    ffmpeg("-i", write(tmp_path / "a.wav", samples), music / "1.flac")
+    announce(music / "1.flac", 5)
+    _, sound, _ = burned(read_folder(music), tmp_path / "work")
+    assert sound[: len(samples)] == samples
+
+
+def test_a_song_changed_for_a_playlist_is_not_prepared(tmp_path):
+    """Between reading the folder and Burn there is time to change a file."""
+    music = tmp_path / "music"
+    music.mkdir()
+    write(music / "1.wav", tone(5))
+    disc = read_folder(music)
+    (music / "1.wav").rename(music / "private.dat")
+    (music / "1.wav").write_text("ffconcat version 1.0\nfile private.dat\n")
+    with pytest.raises(audio.BadSong):
+        burned(disc, tmp_path / "work")
+
+
 # The layout
 
 

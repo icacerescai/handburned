@@ -6,15 +6,18 @@ outputs are put together here from the recorded beginning and the messages in cd
 
 import json
 import re
+import shutil
+import subprocess
 import sys
 import threading
+import time
 import wave
 from pathlib import Path
 
 import pytest
 from test_folder import needs_tools
 
-from cdapp import cdtext, hardware, readback
+from cdapp import cdtext, hardware, programs, readback
 from cdapp.burning import Note, Problem, Stage
 from cdapp.disc import Disc
 from cdapp.engine import Choices, Job, Listener, Tools
@@ -364,6 +367,54 @@ def test_a_song_that_vanished_is_named(bench, tmp_path):
     bench.run()
     assert bench.end.problem is Problem.SONG
     assert "write" not in bench.verbs
+
+
+def test_a_disc_that_fills_up_while_preparing_names_the_song(bench, monkeypatch):
+    """There was room at the beginning, and then something else used it."""
+    free = [1 << 40, 50 << 20]
+    real = shutil.disk_usage
+
+    def usage(folder):
+        return real(folder)._replace(free=free.pop(0) if len(free) > 1 else free[0])
+
+    bench.job.disc.tracks[0].title = "Ñandú"
+    monkeypatch.setattr(shutil, "disk_usage", usage)
+    bench.run()
+    assert (bench.end.stage, bench.end.name) == (Stage.FAILED, "Ñandú")
+    assert bench.end.problem is Problem.DISK_FULL
+    assert "write" not in bench.verbs
+    assert not bench.job.runner.work.exists()
+
+
+@pytest.fixture
+def ffmpeg_as(monkeypatch):
+    """Change how ffmpeg is started."""
+    start = subprocess.Popen
+
+    def put(change):
+        def other(command, **options):
+            return start(change(command) if "ffmpeg" in command[0] else command, **options)
+
+        monkeypatch.setattr(subprocess, "Popen", other)
+
+    return put
+
+
+def test_a_song_that_gets_stuck_is_named(bench, monkeypatch, ffmpeg_as):
+    monkeypatch.setattr(programs, "PATIENCE", 0.5, raising=False)
+    asleep = [sys._base_executable, "-I", "-S", "-c", "import time; time.sleep(12)"]
+    ffmpeg_as(lambda _: asleep)
+    began = time.monotonic()
+    bench.run()
+    assert (bench.end.problem, bench.end.name) == (Problem.SONG, "Song")
+    assert time.monotonic() - began < 10
+
+
+def test_a_song_that_is_slow_to_read_is_waited_for(bench, monkeypatch, ffmpeg_as):
+    """Each song takes more than twice what a stuck program may."""
+    monkeypatch.setattr(programs, "PATIENCE", 1.0, raising=False)
+    ffmpeg_as(lambda command: [command[0], "-readrate", "2", *command[1:]])
+    assert bench.run().end.stage is Stage.READY
 
 
 def test_a_surprise_before_the_laser_is_a_failure_and_not_a_silence(bench):

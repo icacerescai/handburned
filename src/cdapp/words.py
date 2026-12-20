@@ -355,6 +355,11 @@ WORDS = {
         "Preparar la música necesita {name} GB libres por unos minutos. Hacé espacio y probá "
         "otra vez.",
     ),
+    "problem.disk_full": ("Your PC ran out of space", "Tu PC se quedó sin espacio"),
+    "problem.disk_full.hint": (
+        "It happened while preparing {name}. Nothing was written. Make room and try again.",
+        "Pasó mientras se preparaba {name}. No se grabó nada. Hacé espacio y probá otra vez.",
+    ),
     "problem.prepare": ("The music could not be prepared", "No se pudo preparar la música"),
     "problem.prepare.hint": (
         "Nothing was written. Try again. If it happens again, the technical details say why.",

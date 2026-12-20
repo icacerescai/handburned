@@ -184,6 +184,10 @@ def main() -> None:
     inside_qt()
     with ThreadPoolExecutor(3) as several:
         list(several.map(attempt, revisions()))
+    current = {f"{name}-{revision[:12]}.tar.gz" for name, _, revision, *_ in revisions()}
+    for archive in (SOURCES / "ffmpeg").glob("*.tar.gz"):
+        if archive.name not in current:
+            problems.append(f"{archive.name}: of another version, take it out of {archive.parent}")
     shutil.copyfile(HERE / "ffmpeg-parts.txt", SOURCES / "ffmpeg" / "README.txt")
     if problems:
         sys.exit("\n".join(["", "still missing:", *problems]))

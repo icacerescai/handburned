@@ -10,7 +10,8 @@ ffmpeg, cdrdao, this repository or the real records. No command that writes on a
 The burner is only read, and only when nobody else is using it.
 
 The installer writes one thing outside that folder: its entry in the list of installed programs. The
-check looks at it and removes it. If the program is installed for real, the check does not start.
+check looks at it and removes it. If the program is installed for real, that entry is taken. Then
+the check packs the same files once more under another identity, and does not touch the real one.
 """
 
 import argparse
@@ -50,7 +51,7 @@ RECORDS = LOCAL / NAME / "records"
 SETUP = OUT / f"{NAME}-{VERSION}-setup.exe"
 OLDER = "0.0.1"
 INSTALLED = r"Software\Microsoft\Windows\CurrentVersion\Uninstall"
-ENTRY = INSTALLED + r"\{7C0B2C4E-5C0B-4B86-9B57-5D0F6E1B7A31}_is1"  # the AppId of installer.iss
+REAL, OTHER = "7C0B2C4E-5C0B-4B86-9B57-5D0F6E1B7A31", "B0C5E7B1-2A0E-4F0B-9C55-6E8C2D6F4A10"
 SHORTCUT = ROAMING / rf"Microsoft\Windows\Start Menu\Programs\{NAME}.lnk"
 QUIET = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
 SONGS = {  # what each file is, and how ffmpeg makes it
@@ -91,9 +92,11 @@ def run(*command: object, seconds: float = 90) -> int:
     return subprocess.run(words, env=clean(), cwd=HOME, timeout=seconds).returncode
 
 
-def entry() -> dict[str, object] | None:
+def entry(identity: str = "") -> dict[str, object] | None:
+    """What Windows has in its list. installer.iss has the identity of the real one."""
     try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, ENTRY) as key:
+        name = rf"{INSTALLED}\{{{identity or IDENTITY}}}_is1"
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, name) as key:
             values = [winreg.EnumValue(key, n) for n in range(winreg.QueryInfoKey(key)[1])]
             return {name: value for name, value, _ in values}
     except FileNotFoundError:
@@ -118,6 +121,9 @@ def wait_for_the_burner() -> None:
         if time.monotonic() > limit:
             raise SystemExit("somebody is using the burner; try later")
         time.sleep(5)
+
+
+IDENTITY = OTHER if entry(REAL) else REAL
 
 
 # The music, and what the repository itself makes of it
@@ -474,6 +480,7 @@ def forget() -> None:
 
 
 def main() -> None:
+    global SETUP
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--keep", action="store_true", help="leave the test folder")
     parser.add_argument("--without-burner", action="store_true", help="touch no drive at all")
@@ -483,12 +490,16 @@ def main() -> None:
         raise SystemExit(out_of_sight())
     sys.stdout.reconfigure(encoding="utf-8")
     if entry():
-        raise SystemExit(f"{NAME} is installed for real on this PC. Nothing was touched.")
+        raise SystemExit(f"a check did not end well: {entry()['UninstallString']}")
     if not SETUP.exists():
         raise SystemExit("run build.py first")
     forget()
     try:
         make_music()
+        if IDENTITY is OTHER:
+            print(f"{NAME} is installed for real on this PC and stays as it is.")
+            print(f"{SETUP.name} is not opened. The same files are, under another identity.")
+            SETUP = build.pack(out=TEST / "other identity", identity=OTHER)
         print(f"\n{SETUP.name}, {build.megabytes(SETUP)}, on a PC with nothing")
         print(f"sha256 {build.sha256(SETUP)}")
         install(SETUP, VERSION)
@@ -504,7 +515,7 @@ def main() -> None:
         print("     left:", *left_behind(), sep="\n       ")
 
         print("\nan older version, and the new one over it")
-        older = build.pack(OLDER, TEST, "zip/1")
+        older = build.pack(OLDER, TEST, "zip/1", IDENTITY)
         install(older, OLDER)
         (extra := PLACE / "_internal" / "only in the old one.txt").touch()
         with held(PLACE / "tools" / "cdrdao" / "cdrdao.exe"):

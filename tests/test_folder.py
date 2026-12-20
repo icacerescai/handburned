@@ -1,11 +1,15 @@
+import json
 import shutil
 import subprocess
+import sys
 import time
+import tracemalloc
 import wave
 
 import pytest
 
 from cdapp import folder as folder_module
+from cdapp import programs
 from cdapp.folder import FolderError, Trouble, in_order, read_folder
 
 needs_tools = pytest.mark.skipif(
@@ -102,25 +106,20 @@ def test_music_without_tags_gives_a_clean_disc(tmp_path):
     disc = read_folder(folder)
     assert (disc.title, disc.artist) == ("Río", "Ana")
     assert [track.title for track in disc.tracks] == ["Uno", "Dos"]
-    assert disc.cover is None
 
 
 @needs_tools
-def test_the_cover_is_kept(tmp_path):
-    encode(tmp_path / "1.mp3")
-    picture = tmp_path / "other" / "red.png"
-    picture.parent.mkdir()
-    command = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=red:s=64x64:d=1"]
-    subprocess.run([*command, "-frames:v", "1", str(picture)], check=True)
-    inside = ["-map", "0", "-map", "1", "-c", "copy", "-disposition:v", "attached_pic"]
-    command = ["ffmpeg", "-v", "error", "-i", str(tmp_path / "1.mp3"), "-i", str(picture)]
-    subprocess.run([*command, *inside, str(tmp_path / "2.mp3")], check=True)
-    (tmp_path / "1.mp3").unlink()
-    disc = read_folder(tmp_path)
-    assert len(disc.tracks) == 1
-    assert disc.cover == picture.read_bytes()
-    (tmp_path / "Cover.jpg").write_bytes(b"the one in the folder")
-    assert read_folder(tmp_path).cover == b"the one in the folder"
+def test_a_picture_in_the_folder_takes_no_memory(tmp_path):
+    """Nothing shows it, and in a folder from somebody else it can have any size."""
+    silence(tmp_path / "1.wav")
+    with (tmp_path / "cover.jpg").open("wb") as picture:
+        picture.truncate(64 << 20)
+    tracemalloc.start()
+    try:
+        assert len(read_folder(tmp_path).tracks) == 1
+        assert tracemalloc.get_traced_memory()[1] < 8 << 20
+    finally:
+        tracemalloc.stop()
 
 
 @needs_tools
@@ -214,3 +213,120 @@ def test_accents_in_the_oldest_tags_are_kept(tmp_path):
         file.write(b"TAG" + b"".join(names) + b"2003" + bytes(30) + b"\xff")
     disc = read_folder(tmp_path)
     assert (disc.title, disc.artist, disc.tracks[0].title) == ("Río", "Ñandú", "Canción")
+
+
+# Files that are not what they seem, and readers that never end
+
+
+def unreadable(folder):
+    """The name that the person is told."""
+    with pytest.raises(FolderError) as error:
+        read_folder(folder)
+    assert error.value.trouble is Trouble.UNREADABLE
+    return error.value.name
+
+
+@needs_tools
+def test_a_playlist_with_the_name_of_a_song_brings_no_other_file(tmp_path):
+    silence(tmp_path / "private.dat", 5)
+    (tmp_path / "1.mp3").write_text("ffconcat version 1.0\nfile private.dat\n")
+    assert unreadable(tmp_path) == "1.mp3"
+
+
+@needs_tools
+@pytest.mark.parametrize(
+    ("form", "name"),
+    [
+        (["-f", "flac"], "1.mp3"),
+        (["-f", "mp3"], "1.wav"),
+        (["-f", "wav"], "1.flac"),
+        (["-f", "aiff"], "1.wav"),
+        (["-c:a", "aac", "-f", "mp4"], "1.mp3"),
+        (["-c:a", "alac", "-f", "mp4"], "1.flac"),
+        (["-c:a", "aac", "-f", "adts"], "1.m4a"),
+        (["-c:a", "aac", "-f", "mpegts"], "1.aac"),  # taken from a radio on the internet
+        (["-c:a", "libopus", "-f", "webm"], "1.mp3"),  # taken from a video page
+        (["-c:a", "libvorbis", "-f", "ogg"], "1.mp3"),
+        (["-c:a", "wmav2", "-f", "asf"], "1.mp3"),
+        (["-c:a", "alac", "-f", "caf"], "1.m4a"),
+        (["-f", "w64"], "1.wav"),
+        (["-c:a", "wavpack", "-f", "wv"], "1.flac"),
+        (["-c:a", "mp2", "-f", "mp2"], "1.mp3"),
+        (["-c:a", "ac3", "-f", "ac3"], "1.aac"),
+        (["-c:a", "mp3", "-f", "avi"], "1.mp3"),
+        (["-c:a", "mp3", "-f", "flv"], "1.mp3"),
+    ],
+    ids=lambda value: value if isinstance(value, str) else value[-1],
+)
+def test_a_song_with_the_wrong_ending_still_opens(tmp_path, form, name):
+    silence(tmp_path / "source.tmp", 2)
+    rate = ["-ar", "48000"] if "libopus" in form else []
+    command = ["ffmpeg", "-v", "error", "-i", str(tmp_path / "source.tmp"), *rate, *form]
+    subprocess.run([*command, str(tmp_path / name)], check=True)
+    (tmp_path / "source.tmp").unlink()
+    assert read_folder(tmp_path).seconds == pytest.approx(2, abs=0.2)
+
+
+@needs_tools
+def test_a_song_is_never_fetched_from_elsewhere(tmp_path):
+    """The same file by two ways. Only the one that is on this PC opens."""
+    silence(tmp_path / "1.wav")
+    show = [programs.find("ffprobe"), "-v", "error", "-show_entries", "format=format_name"]
+    assert b"wav" in programs.ask([*show, *programs.reading(tmp_path / "1.wav")])[0]
+    other_way = f"subfile,,start,0,end,0,,:{tmp_path / '1.wav'}"
+    assert programs.ask([*show, *programs.reading(other_way)])[0] == b""
+
+
+@pytest.fixture
+def instead(monkeypatch):
+    """Run this Python code where the program would run."""
+    start = subprocess.Popen
+
+    def put(code):
+        def other(_command, **options):
+            return start([sys._base_executable, "-I", "-S", "-c", code], **options)
+
+        monkeypatch.setattr(subprocess, "Popen", other)
+
+    return put
+
+
+@needs_tools
+def test_a_reader_that_stops_moving_is_ended(tmp_path, monkeypatch, instead):
+    silence(tmp_path / "1.wav")
+    monkeypatch.setattr(programs, "PATIENCE", 0.5, raising=False)
+    instead("import time; time.sleep(12)")
+    began = time.monotonic()
+    assert unreadable(tmp_path) == "1.wav"
+    assert time.monotonic() - began < 8
+
+
+@needs_tools
+def test_a_slow_disc_is_waited_for(tmp_path, monkeypatch, instead):
+    """It takes four times as long as a stuck program may, and it never stops moving."""
+    silence(tmp_path / "1.wav")
+    monkeypatch.setattr(programs, "PATIENCE", 1.0, raising=False)
+    stream = {"codec_name": "pcm_s16le", "sample_rate": "44100", "channels": 2}
+    told = json.dumps({"streams": [stream], "format": {"duration": "7"}})
+    reads = f"file = open({str(tmp_path / '1.wav')!r}, 'rb', buffering=0)\n"
+    reads += "for _ in range(20): file.read(2000); time.sleep(0.2)\n"
+    instead(f"import time\n{reads}print({told!r})")
+    assert read_folder(tmp_path).seconds == 7
+
+
+@needs_tools
+def test_an_endless_answer_is_not_kept(tmp_path):
+    """A tag can be as long as the file. A real one is a few words, or a picture as text."""
+    encode(tmp_path / "1.mp3")
+    song = (tmp_path / "1.mp3").read_bytes()
+
+    def tagged(size):
+        text = b"\0comment\0" + b"a" * size
+        frame = b"TXXX" + len(text).to_bytes(4) + bytes(2) + text
+        length = bytes(len(frame) >> shift & 0x7F for shift in (21, 14, 7, 0))
+        (tmp_path / "1.mp3").write_bytes(b"ID3\3\0\0" + length + frame + song)
+
+    tagged(4 << 20)
+    assert len(read_folder(tmp_path).tracks) == 1
+    tagged(40 << 20)
+    assert unreadable(tmp_path) == "1.mp3"

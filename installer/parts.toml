@@ -1,7 +1,11 @@
 # What the installer carries that does not come from uv.lock, each thing pinned by its checksum.
 # build.py refuses a file that does not match.
 
-python = "3.13.11"  # the one that runs build.py goes inside
+[python]  # the one that runs build.py goes inside; uv installs this one
+version = "3.13.18"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+sha256 = "8eeb270d51cc9cd544cb6c314719f170b251859b61016ec7915494d016ef5932"
+library = "829b453a928dbe83750e99540556c8dcb64b05ea88831639ec037453b50513ec"  # python313.dll
 
 [cdrdao]
 version = "1.2.6"
@@ -9,10 +13,10 @@ url = "https://github.com/cdrdao/cdrdao/releases/download/rel_1_2_6/cdrdao126.zi
 sha256 = "653e56c49f94771f87cd9f4ceefc255329714ba5066bd78e30edaa464c322a3a"
 take = ["cdrdao.exe", "msys-*.dll"]
 
-[ffmpeg]
-version = "n9.1-7-gb19b76de55"
-url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1.zip"
-sha256 = "6a8af335105d39a89a4314b03d913e5e2d37a54301ba3c88e9d4a02b04fdced7"
+[ffmpeg]  # BtbN keeps the last build of each month for two years, and the others for two weeks
+version = "n9.1-55-g7b14643730"
+url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-19-13-21/ffmpeg-n9.1-55-g7b14643730-win64-lgpl-shared-9.1.zip"
+sha256 = "a32289a11a0e85c8ad33c471df88756f0a1f3fe98ba84e290562f16706c793f4"
 take = ["*/bin/ffmpeg.exe", "*/bin/ffprobe.exe", "*/bin/*.dll"]
 
 [innosetup]  # makes the installer; only its small setup program goes inside

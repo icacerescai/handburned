@@ -34,12 +34,15 @@ The whole explanation for the person who installs it, in Spanish, is in
 ## Build it
 
 ```powershell
-uv run --locked --group installer python installer/build.py
+uv run --locked --python 3.13.18 --group installer python installer/build.py
 ```
 
+The Python that runs it goes inside, so it has to be the one that `installer/parts.toml` names. `uv`
+brings it, if `uv` itself is recent.
+
 It leaves the installer in `dist`. The first time it downloads cdrdao, ffmpeg and Inno Setup, pinned
-by checksum in `installer/parts.toml`. It stops if PyInstaller left out a module that this Python
-has. `--quick` makes a larger file in less time, to try things.
+by checksum in the same file. It stops if PyInstaller left out a module that this Python has.
+`--quick` makes a larger file in less time, to try things.
 
 ## Check it
 
@@ -56,6 +59,10 @@ PATH, and goes through all this:
 - how long the program takes to be usable, with the opening and skipping it;
 - a search in every file for the names, folders and burned music of the PC that built it;
 - a copy that lost a file, an update over an older version, and the uninstaller.
+
+If Handburned is installed on this PC, the check leaves it alone. It packs the same files once more
+under another identity, so Windows takes them for another program, and goes through all this with
+that installer.
 
 Its windows open on a desktop that nobody sees. It never writes on a disc. `--without-burner` does not
 even ask which drives there are, for when one is busy.

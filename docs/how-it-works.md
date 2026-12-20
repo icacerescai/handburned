@@ -53,7 +53,11 @@ ten are kept.
 - Lossless files at 16 bits and 44.1 kHz reach the disc sample by sample. A test compares them.
 - Higher resolutions are converted once, with a good resampler and dither.
 - MP3 and other lossy files are decoded once. Only peaks above full scale are held back.
-- A damaged song, or one that lost its end, stops the job before the laser.
+- A damaged song, one that lost its end, or one that goes on far past the length it says, stops the
+  job before the laser.
+- Only files that hold their own sound are opened, whatever their name says. A playlist is not a song.
+- A program that does nothing for a minute is ended. A slow disc or USB stick may take longer, as long
+  as it keeps reading.
 - Loudness is never changed, and no silence is added between songs.
 
 To prove it with a finished disc, put it in the drive and give the folder it came from:

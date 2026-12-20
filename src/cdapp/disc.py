@@ -58,7 +58,6 @@ class Disc:
     title: str
     artist: str
     tracks: list[Track] = field(default_factory=list)
-    cover: bytes | None = field(default=None, repr=False)  # the picture file, if there is one
     cd_title: str = ""
     cd_artists: dict[str, str] = field(default_factory=dict)  # another name for each artist
 

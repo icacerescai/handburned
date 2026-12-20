@@ -271,6 +271,9 @@ class Job:
         except audio.BadSong as error:
             self._line(str(error))
             raise Failed(Problem.SONG, error.track.title) from error
+        except audio.DiskFull as error:
+            self._line(str(error))
+            raise Failed(Problem.DISK_FULL, error.track.title) from error
         except ProgramFailed as error:
             self._line(error.output.strip()[-400:])
             raise Failed(Problem.PREPARE) from error
