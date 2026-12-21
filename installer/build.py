@@ -256,16 +256,37 @@ def megabytes(path: Path) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--quick", action="store_true", help="a larger .exe in less time, to try")
-    quick = parser.parse_args().quick
+    stage = parser.add_mutually_exclusive_group()
+    stage.add_argument(
+        "--freeze-only",
+        action="store_true",
+        help="prepare build/installer/app without packing the setup .exe",
+    )
+    stage.add_argument(
+        "--pack-only",
+        action="store_true",
+        help="pack the already prepared build/installer/app into the setup .exe",
+    )
+    args = parser.parse_args()
+    quick = args.quick
     python = PARTS["python"]
     if sha256(Path(sys.base_prefix, "python313.dll")) != python["library"]:
         raise SystemExit(f"parts.toml asks for the Python {python['version']} that uv installs")
     WORK.mkdir(parents=True, exist_ok=True)
-    freeze()
-    add_tools()
-    commit = own_source()
-    add_licences(APP, ROOT, NAME, f"{VERSION}, commit {commit},", PARTS, sha256)
-    shutil.copyfile(compiler().parent / "license.txt", APP / "licences" / "Inno Setup.txt")
+    if not args.pack_only:
+        freeze()
+        add_tools()
+        commit = own_source()
+        add_licences(APP, ROOT, NAME, f"{VERSION}, commit {commit},", PARTS, sha256)
+        shutil.copyfile(compiler().parent / "license.txt", APP / "licences" / "Inno Setup.txt")
+        if args.freeze_only:
+            app_exe = APP / f"{NAME}.exe"
+            print(f"{app_exe}\ncommit {commit}\nsha256 {sha256(app_exe)}")
+            return
+    else:
+        if not (APP / f"{NAME}.exe").exists():
+            raise SystemExit("run build.py --freeze-only first")
+        commit = own_source()
     made = pack(compression="zip/1") if quick else pack()
     shutil.copy(ROOT / "docs" / "para-quien-lo-instala.txt", OUT)
     if not quick and "changes" not in commit:

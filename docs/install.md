@@ -17,6 +17,9 @@ It is not signed, so send these two lines with it.
 On some Windows 11 PCs, Smart App Control is on. It blocks programs without a signature and has no
 button to go on, so this installer cannot be used there. Only a signed one could.
 
+Code signing through [SignPath Foundation](https://signpath.org) is pending approval; see the
+[Code signing policy](code-signing-policy.md).
+
 The whole explanation for the person who installs it, in Spanish, is in
 `docs/para-quien-lo-instala.txt`.
 

@@ -368,7 +368,14 @@ def check_private() -> None:
 
     found, count = [], 0
     # Setup writes unins000.dat where it installs, with the folders of that PC.
-    carried = [path for path in PLACE.rglob("*") if path.is_file() and path.name != "unins000.dat"]
+    # tools/ comes verbatim from SHA-256-pinned upstream zips (msys-2.0.dll contains "runneradmin").
+    carried = [
+        path
+        for path in PLACE.rglob("*")
+        if path.is_file()
+        and path.name != "unins000.dat"
+        and not path.is_relative_to(PLACE / "tools")
+    ]
     for file in carried:
         count += 1
         found += [(file.name, hit) for hit in set(pattern.findall(file.read_bytes().lower()))]
