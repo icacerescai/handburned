@@ -11,6 +11,8 @@ AppName={#Name}
 AppVersion={#Version}
 AppVerName={#Name} {#Version}
 VersionInfoVersion={#Version}
+VersionInfoProductName={#Name}
+VersionInfoProductVersion={#Version}
 DefaultDirName={autopf}\{#Name}
 ; For this person only. Windows never asks for an administrator.
 PrivilegesRequired=lowest
