@@ -81,12 +81,15 @@ jobs:
             "dist/Handburned-$version-setup.exe"
           )) {
             $info = (Get-Item $file).VersionInfo
-            Write-Host "$file -> ProductName='$($info.ProductName)' ProductVersion='$($info.ProductVersion)' FileVersion='$($info.FileVersion)'"
-            if ($info.ProductName -ne "Handburned") {
-              throw "Unexpected ProductName in ${file}: '$($info.ProductName)'"
+            $productName = $info.ProductName.Trim()
+            $productVersion = $info.ProductVersion.Trim()
+            $fileVersion = $info.FileVersion.Trim()
+            Write-Host "$file -> ProductName='$productName' ProductVersion='$productVersion' FileVersion='$fileVersion'"
+            if ($productName -ne "Handburned") {
+              throw "Unexpected ProductName in ${file}: '$productName'"
             }
-            if ($info.ProductVersion -notin @($version, "$version.0")) {
-              throw "Unexpected ProductVersion in ${file}: '$($info.ProductVersion)'"
+            if ($productVersion -ne $version) {
+              throw "Unexpected ProductVersion in ${file}: '$productVersion'"
             }
           }
 
