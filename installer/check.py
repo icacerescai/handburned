@@ -35,10 +35,10 @@ from contextlib import contextmanager
 from ctypes import wintypes
 from pathlib import Path
 
-from PyInstaller.archive.readers import CArchiveReader
-
 import build
 from build import HERE, NAME, OUT, VERSION
+from PyInstaller.archive.readers import CArchiveReader
+
 from cdapp import audio
 from cdapp.folder import read_folder
 from cdapp.programs import Runner
@@ -502,6 +502,8 @@ def main() -> None:
         raise SystemExit("run build.py first")
     forget()
     try:
+        # Windows' folder picker may look for the desktop in this synthetic profile.
+        (HOME / "Desktop").mkdir(parents=True)
         make_music()
         if IDENTITY is OTHER:
             print(f"{NAME} is installed for real on this PC and stays as it is.")
