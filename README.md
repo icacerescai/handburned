@@ -49,11 +49,11 @@ This drawing burns in one minute, about as long as it takes to read the rest of 
 
 [Download the installer](https://github.com/icacerescai/handburned/releases/latest) and open it. It takes less than a minute, asks for no password and brings everything it needs. You will need Windows 10 or 11, a CD burner and a blank CD-R.
 
-The installer is not signed yet. Edge may stop the download first, because few people have it yet: open the **…** next to the file, choose **Keep**, then the arrow beside **Delete** and **Keep anyway**. Windows may also warn you that it does not know the app: choose **More info** and then **Run anyway** to continue. If Smart App Control is on, Windows blocks it without that button, and Handburned cannot be installed on that PC for now. If you prefer to see the code first, all of it is here, and [you can run it from the source](docs/building.md).
+The installer is not signed. Edge may stop the download first, because few people have it yet: open the **…** next to the file, choose **Keep**, then the arrow beside **Delete** and **Keep anyway**. Windows may also warn you that it does not know the app: choose **More info** and then **Run anyway** to continue. If Smart App Control is on, Windows blocks it without that button, and Handburned cannot be installed on that PC for now. If you prefer to see the code first, all of it is here, and [you can run it from the source](docs/building.md).
 
-Code signing through [SignPath Foundation](https://signpath.org) is pending approval; see the [Code signing policy](docs/code-signing-policy.md).
+The project may apply again for code signing through [SignPath Foundation](https://signpath.org) later; see the [Code signing policy](docs/code-signing-policy.md).
 
-If you like it, [your support](https://github.com/sponsors/icacerescai) helps it keep getting better: more burners tried and a signed installer come next.
+If you like it, [your support](https://github.com/sponsors/icacerescai) helps test more burners and work toward a signed installer.
 
 <sub>Handburned is free software under the [GPL, version 3 or later](LICENSE). It relies on [other free programs](docs/licences.md). The record in the pictures is invented.</sub>
 
